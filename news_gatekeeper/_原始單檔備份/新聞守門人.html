@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>新聞守門人：罷工風暴的背後</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+        /* 大型觸控螢幕／電子白板：整體等比放大字級與元件 */
+        @media (min-width: 1600px) { html { font-size: 18px; } }
+        @media (min-width: 1900px) { html { font-size: 20px; } }
+        @media (min-width: 2500px) { html { font-size: 24px; } }
+
+        body {
+            background-color: #f5ebd9 !important;
+            color: #2d2319 !important;
+            font-family: 'Noto Sans TC', sans-serif !important;
+            margin: 0 !important;
+            padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)) !important;
+            display: block !important;
+            min-height: 100vh !important;
+            min-height: 100dvh !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+        }
+        
+        .safe-main-container {
+            width: 100% !important;
+            max-width: 75rem !important;
+            margin: 0 auto !important;
+            min-height: calc(100dvh - 24px) !important;
+            background-color: #faf6f0 !important;
+            border: 3px solid #2d2319 !important;
+            border-radius: 32px !important;
+            box-shadow: 8px 8px 0px 0px #2d2319 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            overflow: clip !important;
+            position: relative !important;
+            box-sizing: border-box !important;
+            z-index: 10 !important;
+        }
+        @media (max-width: 640px) {
+            body { padding: 0 !important; }
+            .safe-main-container {
+                border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important;
+                box-shadow: none !important; min-height: 100dvh !important;
+            }
+            /* 避免 iOS 聚焦輸入框時自動放大造成跑版 */
+            input, textarea { font-size: 16px !important; }
+        }
+
+        /* 頂部列：捲動時固定，證詞數隨時可見 */
+        .app-header { position: sticky; top: 0; }
+
+        img, svg { max-width: 100%; }
+
+        /* 現場圖：可平順左右滑動，不鎖住上下捲動 */
+        .scene-scroller {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            touch-action: pan-x pan-y;
+            scroll-snap-type: none;
+        }
+
+        /* 觸控裝置：放大可點區域，移除會黏住的 hover 位移 */
+        @media (pointer: coarse) {
+            button, [role="button"], .tap-target { min-height: 44px; }
+            .quick-q-btn { min-height: 40px; padding: 0.5rem 0.875rem !important; font-size: 0.8125rem !important; }
+        }
+
+        body.modal-open { overflow: hidden !important; }
+
+        /* 寬螢幕（平板橫放、筆電、大觸屏）：採訪視窗左圖右對話 */
+        @media (min-width: 1024px) {
+            #interview-card { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 1rem; max-width: 84rem !important; width: calc(100vw - 3rem) !important; height: 92dvh !important; max-height: 92dvh !important; }
+            #interview-card #modal-chat-history { font-size: 1rem !important; line-height: 1.75; }
+            #interview-card .ask-list { display: grid; grid-template-columns: 1fr 1fr; max-width: none; }
+            #interview-card .ask-panel-label { margin-bottom: .35rem; }
+            #interview-card > :nth-child(1) { grid-column: 1 / -1; }
+            #modal-zoom-frame { grid-column: 1; grid-row: 2 / 4; height: auto !important; margin-bottom: 0 !important; }
+            #modal-tabs { grid-column: 2; grid-row: 2; }
+            #pane-chat, #pane-notebook { grid-column: 2; grid-row: 3; }
+            #modal-chat-history, #modal-notebook-list { max-height: none !important; min-height: 0 !important; }
+        }
+
+        /* 手機橫放（高度很矮）：採訪視窗改左右兩欄 */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #interview-card { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: .75rem; height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }
+            #interview-card > :nth-child(1) { grid-column: 1 / -1; margin-bottom: .5rem !important; padding-bottom: .5rem !important; }
+            #modal-zoom-frame { grid-column: 1; grid-row: 2 / 4; height: auto !important; margin-bottom: 0 !important; }
+            #modal-tabs { grid-column: 2; grid-row: 2; }
+            #pane-chat, #pane-notebook { grid-column: 2; grid-row: 3; }
+            #modal-chat-history, #modal-notebook-list { max-height: none !important; min-height: 0 !important; }
+            .ask-panel { padding: .45rem .5rem !important; }
+            .ask-panel-label { display: none !important; }
+            .ask-list { display: grid !important; grid-template-columns: 1fr 1fr; max-width: none !important; gap: .35rem !important; }
+            .ask-option { padding: .3rem .6rem !important; font-size: .75rem !important; border-radius: 12px !important; min-height: 38px !important; }
+        }
+
+        #synthesis-notes-details summary::-webkit-details-marker { display: none; }
+
+
+        /* ===== 直式版：現場圖切三段，左右三角切換 ===== */
+        .scene-pager { display: none !important; }
+        #scene-frame.is-paged .scene-pager { display: flex !important; }
+        .scene-nav { position: absolute; top: 50%; z-index: 15; width: 46px; height: 64px; margin-top: -32px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; -webkit-tap-highlight-color: transparent; transition: opacity .2s, transform .15s; }
+        .scene-nav:active { transform: scale(.9); }
+        .scene-nav:disabled { opacity: .25; }
+        .scene-nav.prev { left: 2px; }
+        .scene-nav.next { right: 2px; }
+        .scene-nav svg { width: 34px; height: 46px; filter: drop-shadow(2px 2px 0 #2d2319); }
+        .scene-label { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 15; white-space: nowrap; background: #2d2319; color: #faf6f0; font-weight: 900; font-size: .8125rem; padding: .3rem .9rem; border-radius: 9999px; pointer-events: none; }
+        .scene-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 15; gap: .4rem; }
+        .scene-dots button { width: 10px; height: 10px; min-height: 0 !important; padding: 0; border-radius: 9999px; border: 2px solid #2d2319; background: #fff; transition: width .25s, background .25s; }
+        .scene-dots button.is-active { width: 26px; background: #dfb76c; }
+        #scene-frame.is-paged #explore-container { touch-action: pan-y; }
+
+        /* 手機橫放：頂部列不固定，留更多畫面給內容 */
+        @media (orientation: landscape) and (max-height: 520px) {
+            .app-header { position: static; padding-top: .5rem !important; padding-bottom: .5rem !important; }
+        }
+
+        /* 採訪手札面板：電腦從右側滑出，手機從下方升起 */
+        .drawer-panel { top: 0; right: 0; bottom: 0; width: min(28rem, 100%); border-left: 3px solid #2d2319; box-shadow: -6px 0 0 0 rgba(45,35,25,.15); padding-top: env(safe-area-inset-top, 0px); animation: drawer-in-right .28s cubic-bezier(.2,.8,.2,1); }
+        @keyframes drawer-in-right { from { transform: translateX(100%); } to { transform: none; } }
+        @media (max-width: 640px) {
+            .drawer-panel { top: auto; left: 0; width: 100%; height: 85dvh; border-left: 0; border-top: 3px solid #2d2319; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 0 0 rgba(45,35,25,.15); padding-top: 0; padding-bottom: env(safe-area-inset-bottom, 0px); animation: drawer-in-up .3s cubic-bezier(.2,.8,.2,1); }
+            .drawer-panel::before { content: ''; display: block; width: 44px; height: 5px; border-radius: 9999px; background: #d6c7b2; margin: .55rem auto 0; }
+        }
+        @keyframes drawer-in-up { from { transform: translateY(100%); } to { transform: none; } }
+        #btn-open-notebook.bump { animation: btn-bump .6s ease-out; }
+        @keyframes btn-bump { 0%, 100% { transform: none; } 25% { transform: scale(1.08) rotate(-3deg); background: #fff3da; } 50% { transform: scale(1.08) rotate(3deg); background: #fff3da; } }
+
+        /* 偏向比例固定細條 */
+        .bias-strip { position: relative; background: #fffdf8; border: 2px solid #2d2319; border-radius: 16px; padding: .55rem .75rem .5rem; box-shadow: 3px 3px 0 0 #2d2319; }
+
+        /* 首頁（選台前）不顯示採訪手札按鈕 */
+        body.on-intro #btn-open-notebook { display: none !important; }
+
+        /* 頂部列：空間不夠時右側換到第二行，標題不被擠成直排 */
+        .app-header { flex-wrap: wrap; row-gap: .5rem; }
+        .app-header .header-left { flex: 1 1 16rem; min-width: 0; }
+        .app-header .header-title { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app-header .header-right { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+        .app-header .header-back { margin-right: auto; }
+        /* 返回鍵：圓形、細框、只有箭頭 */
+        .header-back { width: 2.75rem; height: 2.75rem; min-height: 0 !important; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; background: #fff; border: 1.5px solid #d9d2c7; color: #2d2319; box-shadow: 0 1px 3px rgba(45, 35, 25, .08); transition: background .15s, border-color .15s, transform .1s; }
+        .header-back svg { width: 1.25rem; height: 1.25rem; }
+        .header-back:hover { background: #faf6f0; border-color: #bfb3a3; }
+        .header-back:active { transform: scale(.94); }
+        .header-back:focus-visible { outline: 3px solid #dfb76c; outline-offset: 2px; }
+        @media (max-width: 767px) { .app-header .header-right { width: 100%; } }
+
+        /* ===== v2：關卡進度 ===== */
+        .stepper { list-style: none; margin: 0; padding: 0; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 700; color: #6b5e50; }
+        .stepper li { display: flex; align-items: center; gap: .3rem; padding: .15rem .55rem .15rem .2rem; border-radius: 9999px; border: 2px solid transparent; white-space: nowrap; }
+        .stepper li span { width: 1.35rem; height: 1.35rem; border-radius: 9999px; border: 2px solid #8a7b6b; display: inline-flex; align-items: center; justify-content: center; font-size: .6875rem; font-weight: 900; box-sizing: border-box; }
+        .stepper li + li::before { content: ''; width: .9rem; height: 2px; background: #c9b8a2; margin-right: .35rem; margin-left: -.2rem; }
+        .stepper li.is-done { color: #2d2319; }
+        .stepper li.is-done span { background: #2d2319; border-color: #2d2319; color: #faf6f0; }
+        .stepper li.is-current { background: #dfb76c; border-color: #2d2319; color: #2d2319; font-weight: 900; }
+        .stepper li.is-current span { background: #2d2319; border-color: #2d2319; color: #faf6f0; }
+        .stepper-dots { display: inline-flex; gap: 3px; }
+        .stepper-dots i { width: 14px; height: 6px; border-radius: 3px; background: #d6c7b2; }
+        .stepper-dots i.is-done { background: #2d2319; }
+        .stepper-dots i.is-current { background: #dfb76c; outline: 2px solid #2d2319; }
+
+        /* 底部操作列（大觸屏站著也點得到） */
+        .action-bar { position: sticky; bottom: 0; z-index: 20; margin: 1rem -1rem -1rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom, 0px)); background: #faf6f0; border-top: 3px solid #2d2319; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+        @media (min-width: 768px) { .action-bar { margin: 1rem -1.5rem -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; } }
+        .action-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 48px; padding: 0 1rem; border: 2px solid #2d2319; border-radius: 14px; font-weight: 900; font-size: .875rem; color: #2d2319; box-shadow: 3px 3px 0 0 #2d2319; white-space: nowrap; transition: transform .1s, box-shadow .1s; }
+        .action-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 #2d2319; }
+
+        .bias-strip { position: relative; background: #fffdf8; border: 2px solid #2d2319; border-radius: 16px; padding: .55rem .75rem .5rem; box-shadow: 3px 3px 0 0 #2d2319; }
+
+        /* 表單 */
+        .form-input { width: 100%; background: #fff; border: 2px solid #2d2319; border-radius: .75rem; padding: .5rem .65rem; font-size: .8125rem; color: #2d2319; outline: none; box-sizing: border-box; }
+        .form-input:focus, .hl-input:focus, #draft-lead:focus, #draft-subtitle:focus, #draft-paper-name:focus { box-shadow: 0 0 0 3px rgba(223,183,108,.6); }
+        .req { color: #b4533f; }
+        .hl-fieldset { margin: 0; border: 2px dashed #c9b8a2; border-radius: 1rem; padding: .5rem .75rem .75rem; }
+        .hl-row { display: flex; align-items: center; gap: .5rem; border: 2px solid #d6c7b2; border-radius: .75rem; padding: .25rem .5rem; background: #fff; cursor: pointer; }
+        .hl-row input[type=radio] { width: 1.1rem; height: 1.1rem; accent-color: #2d2319; flex-shrink: 0; }
+        .hl-input { flex: 1; min-width: 0; border: 0; padding: .4rem .25rem; font-size: .8125rem; color: #2d2319; background: transparent; outline: none; border-radius: .5rem; }
+        .hl-badge { display: none; font-size: .6875rem; background: #2d2319; color: #faf6f0; padding: .1rem .5rem; border-radius: 9999px; flex-shrink: 0; }
+        .hl-row:has(input[type=radio]:checked) { border-color: #2d2319; background: #fff6e3; }
+        .hl-row:has(input[type=radio]:checked) .hl-badge { display: inline-block; }
+        #btn-submit-draft:disabled { background: #e9dcc4; color: #6b5e50; border-color: #8a7b6b; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* 存入理由 */
+        .reason-box { margin-top: .6rem; border-top: 2px dashed #d6c7b2; padding-top: .55rem; }
+        .reason-title { font-size: .75rem; font-weight: 900; color: #2d2319; margin-bottom: .4rem; }
+        .reason-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .reason-btn { min-height: 38px; padding: 0 .85rem; border-radius: 9999px; border: 2px solid #2d2319; background: #fff; font-weight: 900; font-size: .75rem; color: #2d2319; box-shadow: 2px 2px 0 0 #2d2319; }
+        .reason-btn:hover { background: #fff3da; }
+        .reason-tag { flex-shrink: 0; font-size: .625rem; font-weight: 900; padding: .1rem .5rem; border-radius: 9999px; border: 1.5px solid currentColor; }
+        .reason-fact { color: #6b4a0e; background: #f6e6c4; }
+        .reason-voice { color: #7c2d1f; background: #f7d9d1; }
+        .reason-balance { color: #24475a; background: #dbe8ef; }
+        .cite-btn { min-height: 34px; padding: 0 .75rem; border-radius: 9999px; border: 2px solid #2d2319; background: #fff; font-weight: 900; font-size: .75rem; color: #2d2319; }
+        .cite-btn.is-cited { background: #e8f0e6; color: #2f5130; }
+        #draft-lead.flash { animation: note-flash 1.2s ease-out; }
+
+        /* 寬螢幕：現場圖、偏向條、操作列放進同一個畫面 */
+        @media (min-width: 768px) {
+            #scene-svg { max-height: calc(100dvh - var(--app-header-h, 0px) - 19rem); width: auto !important; margin: 0 auto; min-height: 16rem; }
+        }
+        @media (min-width: 1024px) {
+            #scene-svg { max-height: calc(100dvh - var(--app-header-h, 0px) - 17.5rem); }
+        }
+
+        /* 第三關「打開採訪手札」：與「前往寫稿」同色系的琥珀色實心按鈕 */
+        .notebook-cta { background: #dfb76c; color: #2d2319; }
+        .notebook-cta:hover { background: #e9c47f; }
+        .notebook-cta-count { display: inline-flex; align-items: center; gap: .2rem; background: #2d2319; color: #faf6f0; border-radius: 9999px; padding: .1rem .55rem; font-size: .75rem; font-weight: 900; }
+
+        /* 寫稿：左側手札固定 */
+        .write-notes { position: sticky; top: calc(var(--app-header-h, 0px) + 12px); max-height: calc(100dvh - var(--app-header-h, 0px) - 24px); }
+
+        /* 手札半開（寫稿時，手機） */
+        #notebook-drawer.is-half { pointer-events: none; }
+        #notebook-drawer.is-half .drawer-backdrop { background: transparent; backdrop-filter: none; }
+        #notebook-drawer.is-half .drawer-panel { pointer-events: auto; }
+        @media (max-width: 640px) { #notebook-drawer.is-half .drawer-panel { height: 52dvh; } }
+
+        /* 投影模式（大觸屏） */
+
+        /* 課末對照 */
+        .cmp-card { background: #fbf8f0; border: 6px double #2d2319; border-radius: 1.25rem; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .5rem; }
+        .cmp-select { width: 100%; min-height: 44px; border: 2px solid #2d2319; border-radius: .75rem; padding: 0 .75rem; font-weight: 900; font-size: .875rem; background: #fff; color: #2d2319; }
+
+        /* 操作提示：點擊插圖 */
+        .scene-hint { display: flex; align-items: center; justify-content: center; gap: .65rem; margin: 0 auto .75rem; width: fit-content; max-width: 100%; padding: .55rem 1.1rem .55rem .7rem; background: #2d2319; color: #faf6f0; border-radius: 9999px; box-shadow: 3px 3px 0 0 #dfb76c; font-weight: 900; font-size: .875rem; line-height: 1.4; text-align: left; }
+        .scene-hint-icon { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 9999px; background: #faf6f0; display: flex; align-items: center; justify-content: center; }
+        .scene-hint-icon svg { width: 1.4rem; height: 1.4rem; position: relative; z-index: 1; }
+        .scene-hint-icon::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; border: 3px solid #dfb76c; animation: hint-ripple 1.6s ease-out infinite; }
+        .scene-hint .mouse-btn { animation: hint-click 1.6s ease-in-out infinite; }
+        .scene-hint .icon-tap { display: none; }
+        @media (pointer: coarse) { .scene-hint .icon-mouse { display: none; } .scene-hint .icon-tap { display: block; } }
+        @keyframes hint-ripple { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+        @keyframes hint-click { 0%, 25%, 100% { fill: #faf6f0; } 10%, 18% { fill: #e29b8c; } }
+        @media (max-width: 640px) { .scene-hint { font-size: .8125rem !important; padding: .5rem .9rem .5rem .55rem; } }
+
+        /* 採訪視窗分頁 */
+        .modal-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem .75rem; border: 2px solid #2d2319; border-radius: 9999px; background: #fff; font-weight: 900; font-size: .8125rem; color: #2d2319; box-shadow: 2px 2px 0 0 #2d2319; transition: background .15s, transform .15s; }
+        .modal-tab.is-active { background: #dfb76c; }
+        .notebook-count { display: inline-flex; min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem; align-items: center; justify-content: center; border-radius: 9999px; background: #2d2319; color: #faf6f0; font-size: .75rem; font-weight: 900; line-height: 1; }
+        .notebook-count.bump { animation: count-bump .5s cubic-bezier(.34,1.56,.64,1); }
+        @keyframes count-bump { 0% { transform: scale(1); } 40% { transform: scale(1.5); background: #e29b8c; } 100% { transform: scale(1); } }
+
+        /* 下方提問選項區 */
+        .ask-panel { border-top: 2px dashed rgba(45, 35, 25, .22); background: #fffaf1; padding: .6rem .75rem .75rem; }
+        .ask-panel-label { display: block; text-align: center; font-size: .6875rem; font-weight: 900; color: #a16207; letter-spacing: .05em; margin-bottom: .45rem; }
+        .ask-list { display: flex; flex-direction: column; gap: .45rem; max-width: 30rem; margin: 0 auto; }
+        .ask-option { width: 100%; text-align: center; background: #fff; border: 2px solid #c9a25a; color: #2d2319; font-weight: 700; padding: .5rem .9rem; border-radius: 9999px; line-height: 1.45; box-shadow: 0 2px 0 0 rgba(201, 162, 90, .45); transition: background .15s, transform .1s, box-shadow .1s; }
+        .ask-option:hover, .ask-option:focus-visible { background: #fff3da; outline: none; }
+        .ask-option:active { transform: translateY(2px); box-shadow: none; }
+        .ask-option:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+        .ask-done { text-align: center; font-size: .8125rem; font-weight: 700; color: #57534e; }
+        .ask-done button { margin-top: .45rem; background: #dfb76c; border: 2px solid #2d2319; border-radius: 9999px; padding: .4rem 1.1rem; font-weight: 900; color: #2d2319; box-shadow: 2px 2px 0 0 #2d2319; }
+        /* 受訪者輸入中 */
+        .typing-dots { display: inline-flex; gap: 4px; padding: .2rem .1rem; }
+        .typing-dots i { width: 7px; height: 7px; border-radius: 9999px; background: #a8a29e; animation: typing 1s infinite ease-in-out; }
+        .typing-dots i:nth-child(2) { animation-delay: .15s; } .typing-dots i:nth-child(3) { animation-delay: .3s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+        .msg-in { animation: msg-in .25s ease-out; }
+        @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* 存入手札按鈕與已存入狀態 */
+        .save-quote-btn { display: inline-flex; align-items: center; gap: .35rem; margin-top: .6rem; padding: .35rem .8rem; border: 2px solid #2d2319; border-radius: 9999px; background: #fff; color: #b4533f; font-weight: 900; font-size: .75rem; box-shadow: 2px 2px 0 0 #2d2319; transition: background .15s; }
+        .save-quote-btn:hover { background: #fde8e3; }
+        .saved-chip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .5rem; margin-top: .6rem; padding: .4rem .45rem .4rem .7rem; border: 2px solid #059669; border-radius: 14px; background: #ecfdf5; color: #065f46; font-weight: 900; font-size: .75rem; animation: saved-pop .45s cubic-bezier(.34,1.56,.64,1); }
+        .saved-chip .chip-actions { display: inline-flex; align-items: center; gap: .25rem; margin-left: auto; }
+        .saved-chip button { font-weight: 900; font-size: .75rem; padding: .25rem .7rem; border-radius: 9999px; min-height: 32px; white-space: nowrap; }
+        .saved-chip .view-link { background: #059669; color: #fff; }
+        .saved-chip .undo-link { color: #6b7280; text-decoration: underline; }
+        @keyframes saved-pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* 手札卡片 */
+        .note-card { background: #fff; border: 2px solid #2d2319; border-radius: 16px; padding: .75rem; box-shadow: 2px 2px 0 0 #2d2319; }
+        .note-card.flash { animation: note-flash 1.4s ease-out; }
+        @keyframes note-flash { 0%, 30% { background: #fef3c7; } 100% { background: #fff; } }
+        .note-empty { border: 2px dashed #d6c7b2; border-radius: 16px; padding: 1.25rem; text-align: center; color: #a8a29e; font-size: .8125rem; font-weight: 700; }
+
+        /* ===== 手機閱讀友善 ===== */
+        @media (max-width: 640px) {
+            /* 最小字級提高，行距放寬 */
+            .text-\[0\.5625rem\], .text-\[0\.625rem\] { font-size: 0.75rem !important; line-height: 1.5 !important; }
+            .text-\[0\.6875rem\] { font-size: 0.8125rem !important; line-height: 1.6 !important; }
+            .text-xs { font-size: 0.875rem !important; line-height: 1.7 !important; }
+            .text-sm { font-size: 0.9375rem !important; line-height: 1.7 !important; }
+            .text-base { font-size: 1.0625rem !important; }
+            p, li { letter-spacing: 0.02em; }
+
+            /* 各關卡留白與標題 */
+            #intro-stage, #explore-stage, #synthesis-stage, #result-stage { padding: 1rem 0.875rem 1.5rem !important; }
+            #intro-stage h2 { font-size: 1.375rem !important; line-height: 1.45 !important; }
+            #explore-stage h2, #synthesis-stage h2, #result-stage h2 { font-size: 1.0625rem !important; line-height: 1.5 !important; align-items: flex-start !important; }
+            #explore-stage h2 i, #synthesis-stage h2 i, #result-stage h2 i { margin-top: 0.15rem; }
+
+            /* 立場卡片 */
+            #btn-stance-labor, #btn-stance-public { padding: 1rem !important; }
+            #btn-stance-labor > div:first-child, #btn-stance-public > div:first-child { height: 150px !important; }
+            #btn-stance-labor p, #btn-stance-public p { padding: 0 0.25rem !important; }
+
+            /* 現場圖：滿版不留邊、標記更醒目 */
+            #explore-container { padding: 0 !important; }
+
+            /* 採訪對話 */
+            #modal-chat-history { font-size: 0.9375rem !important; line-height: 1.75 !important; }
+            .ask-option, .save-quote-btn, .saved-chip, .saved-chip button { font-size: 0.875rem !important; }
+            .ask-option { padding: 0.6rem 0.9rem !important; }
+            .ask-panel-label { font-size: 0.75rem !important; }
+
+            /* 證詞與表單 */
+            #synthesis-notebook-list { font-size: 0.875rem !important; }
+            #synthesis-notebook-list p { font-size: 0.875rem !important; line-height: 1.75 !important; }
+            #drafting-workspace label { font-size: 0.875rem !important; }
+            #drafting-workspace input, #drafting-workspace textarea { padding: 0.65rem 0.75rem !important; line-height: 1.6 !important; }
+
+            /* 報紙 */
+            #paper-masthead { font-size: 2.25rem !important; letter-spacing: 0.2em !important; }
+            #generated-headline { font-size: 1.5rem !important; line-height: 1.4 !important; }
+            #generated-subtitle { font-size: 1rem !important; line-height: 1.6 !important; }
+            #generated-lead { font-size: 1.0625rem !important; line-height: 1.95 !important; text-align: left !important; padding: 1rem !important; }
+            #paper-image-container { aspect-ratio: 12 / 5 !important; border-radius: 12px !important; }
+            #newspaper-print-container { padding: .85rem !important; }
+            #paper-image-caption { font-size: .8125rem !important; }
+
+            footer { text-align: center; }
+        }
+
+        /* 報紙可編修欄位 */
+        .editable-field { outline: 2px dashed transparent; outline-offset: 4px; border-radius: 8px; cursor: text; transition: outline-color .2s, background-color .2s; }
+        @media (hover: hover) { .editable-field:hover { outline-color: rgba(223, 183, 108, 0.9); } }
+        @media (hover: none) { .editable-field { outline-color: rgba(223, 183, 108, 0.45); } }
+        .editable-field:focus { outline-color: #dfb76c; background: rgba(255,255,255,.75); }
+        .editable-field:empty::before { content: attr(data-placeholder); color: #a8a29e; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #faf6f0; }
+        ::-webkit-scrollbar-thumb { background: #dfb76c; border: 2px solid #faf6f0; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2d2319; }
+
+        .cozy-border { border: 3px solid #2d2319; }
+        .cozy-border-thin { border: 2px solid #2d2319; }
+
+        @keyframes cozy-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .animate-cozy-pulse { animation: cozy-pulse 2.5s infinite ease-in-out; }
+
+        .interactive-svg-item {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: auto;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (hover: hover) {
+            .interactive-svg-item:hover {
+                filter: drop-shadow(0px 0px 14px rgba(223, 183, 108, 0.95)) drop-shadow(0px 0px 3px #2d2319);
+                transform: translateY(-5px) scale(1.015);
+            }
+        }
+        .interactive-svg-item:active {
+            filter: drop-shadow(0px 0px 14px rgba(223, 183, 108, 0.95)) drop-shadow(0px 0px 3px #2d2319);
+        }
+
+        @keyframes scale-up-illustrated {
+            0% { transform: scale(0.9) rotate(-1deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-illustration {
+            animation: scale-up-illustrated 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* 專用列印樣式 */
+        @media print {
+            body * { visibility: hidden !important; }
+            #newspaper-print-container, #newspaper-print-container * { visibility: visible !important; }
+            #newspaper-print-container {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print, button { display: none !important; }
+            .editable-field { outline: none !important; background: none !important; }
+        }
+    </style>
+
+    <script>
+        // 隱藏 Tailwind Play CDN 的「should not be used in production」提醒（不影響其他訊息）
+        (function () {
+            const _warn = console.warn;
+            console.warn = function (...args) {
+                if (typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com should not be used in production')) return;
+                _warn.apply(console, args);
+            };
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif'],
+                    },
+                    colors: {
+                        cozy: {
+                            paper: '#faf6f0',
+                            card: '#ffffff',
+                            charcoal: '#2d2319',
+                            shadow: '#ded2c3',
+                            rose: '#e29b8c',
+                            sky: '#8faebf',
+                            amber: '#dfb76c',
+                            blush: '#f5b5a6',
+                        }
+                    },
+                    boxShadow: {
+                        'cozy-flat': '4px 4px 0px 0px #2d2319',
+                        'cozy-flat-lg': '8px 8px 0px 0px #2d2319',
+                        'cozy-flat-sm': '2px 2px 0px 0px #2d2319',
+                        'cozy-inset': 'inset 2px 2px 5px rgba(45, 35, 25, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div class="fixed inset-0 bg-[radial-gradient(#e6d3be_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-45 pointer-events-none"></div>
+
+    <div class="safe-main-container">
+        
+        <header class="app-header bg-cozy-paper border-b-3 border-cozy-charcoal flex flex-row items-center justify-between p-3 md:p-4 gap-3 z-30">
+            <div class="header-left flex items-center gap-2.5 min-w-0">
+                <div class="live-pill hidden sm:flex bg-cozy-rose text-cozy-charcoal cozy-border-thin font-black px-2.5 py-1 rounded-full text-xs tracking-wider items-center space-x-1 animate-cozy-pulse shadow-cozy-flat-sm flex-shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-cozy-charcoal animate-ping"></span>
+                    <span class="text-[0.6875rem] whitespace-nowrap">現場連線</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-base sm:text-lg font-black tracking-wide text-cozy-charcoal flex items-center gap-1.5 leading-snug min-w-0">
+                        <i class="fa-solid fa-pen-nib text-cozy-rose text-base sm:text-lg flex-shrink-0"></i>
+                        <span class="font-serif header-title">新聞守門人<span class="hidden sm:inline">：罷工風暴的背後</span></span>
+                    </h1>
+                </div>
+            </div>
+            <div class="header-right flex items-center gap-2 sm:gap-3">
+                <button id="btn-header-back" type="button" aria-label="返回" title="返回" class="hidden header-back">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg>
+                    <span id="btn-header-back-label" class="sr-only">返回</span>
+                </button>
+                <ol id="stage-stepper" aria-label="關卡進度" class="stepper hidden md:flex">
+                    <li data-step="1"><span>1</span>選台</li>
+                    <li data-step="2"><span>2</span>採訪</li>
+                    <li data-step="3"><span>3</span>寫稿</li>
+                    <li data-step="4"><span>4</span>登報</li>
+                </ol>
+                <div id="stage-compact" class="md:hidden flex items-center gap-1.5 text-[0.75rem] font-black text-cozy-charcoal" aria-hidden="true">
+                    <span class="stepper-dots"><i data-step="1"></i><i data-step="2"></i><i data-step="3"></i><i data-step="4"></i></span>
+                    <span id="stage-compact-label">選台</span>
+                </div>
+                <span id="header-station" class="hidden text-[0.75rem] font-black px-2.5 py-1 rounded-full border-2 border-cozy-charcoal whitespace-nowrap"></span>
+            </div>
+        </header>
+
+        <div id="intro-stage" class="flex-grow bg-cozy-paper z-10 flex flex-col justify-center items-center p-4 md:p-8 transition-all duration-500">
+            <div class="text-center max-w-2xl mb-6">
+                <h2 class="text-xl md:text-3xl font-black tracking-wide text-cozy-charcoal font-serif">
+                    今日重大事件：前進勞工罷工衝突現場
+                </h2>
+                
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-2" id="stance-grid">
+                <!-- 立場 A：A 新聞台 (勞權視角) -->
+                <div id="btn-stance-labor" class="bg-white border-3 border-cozy-charcoal rounded-[24px] p-5 shadow-cozy-flat-lg hover:translate-y-[-6px] hover:shadow-[8px_12px_0px_0px_#2d2319] transition-all cursor-pointer flex flex-col items-center text-center group">
+                    <div class="w-full h-[180px] bg-[#fee2e2] border-2 border-cozy-charcoal rounded-2xl overflow-hidden p-3 mb-4 flex items-center justify-center relative">
+                        <svg class="w-full h-full max-h-[160px]" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M-10 135 Q50 110 110 135 Z" fill="#e29b8c" opacity="0.3" stroke="#2d2319" stroke-width="2"/>
+                            <!-- A-News Van -->
+                            <g transform="translate(10, 52)">
+                                <ellipse cx="58" cy="85" rx="50" ry="8" fill="#e29b8c" opacity="0.5"/>
+                                <rect x="10" y="15" width="95" height="65" rx="14" fill="#fff" stroke="#2d2319" stroke-width="3.5" />
+                                <rect x="75" y="15" width="30" height="40" fill="#e29b8c" stroke="#2d2319" stroke-width="3.5" />
+                                <rect x="22" y="25" width="22" height="18" rx="4" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5" />
+                                <rect x="52" y="25" width="22" height="18" rx="4" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5" />
+                                <circle cx="35" cy="78" r="14" fill="#2d2319" />
+                                <circle cx="35" cy="78" r="5" fill="#fff" stroke="#2d2319" stroke-width="2.5" />
+                                <circle cx="85" cy="78" r="14" fill="#2d2319" />
+                                <circle cx="85" cy="78" r="5" fill="#fff" stroke="#2d2319" stroke-width="2.5" />
+                                <path d="M 50 15 L 50 2" stroke="#2d2319" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M 38 -5 Q 50 8 62 -5" stroke="#2d2319" stroke-width="3.5" fill="none"/>
+                                <rect x="16" y="52" width="56" height="18" rx="4" fill="#dfb76c" stroke="#2d2319" stroke-width="2"/>
+                                <text x="44" y="65" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="9.5" text-anchor="middle">A-NEWS</text>
+                            </g>
+                            <!-- 記者手持麥克風 (極簡幾何無五官) -->
+                            <g transform="translate(130, 10)">
+                                <ellipse cx="45" cy="138" rx="24" ry="6" fill="#2d2319" opacity="0.15"/>
+                                <line x1="36" y1="110" x2="36" y2="135" stroke="#2d2319" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="54" y1="110" x2="54" y2="135" stroke="#2d2319" stroke-width="3.5" stroke-linecap="round"/>
+                                <rect x="28" y="132" width="14" height="8" rx="3" fill="#2d2319"/>
+                                <rect x="48" y="132" width="14" height="8" rx="3" fill="#2d2319"/>
+                                <path d="M 22 75 C 10 90, 80 90, 68 75 L 64 110 L 26 110 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                <rect x="40" y="62" width="10" height="15" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                <circle cx="45" cy="50" r="22" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                <line x1="18" y1="80" x2="32" y2="68" stroke="#2d2319" stroke-width="3.5"/>
+                                <circle cx="16" cy="82" r="5" fill="#e29b8c" stroke="#2d2319" stroke-width="2"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-black text-cozy-rose tracking-wider uppercase bg-[#fee2e2] px-3.5 py-1 rounded-full border-2 border-cozy-charcoal mb-2">焦點：勞工生存權益</span>
+                    <h3 class="text-lg font-black font-serif text-cozy-charcoal">A 新聞台 (勞權視角)</h3>
+                </div>
+
+                <!-- 立場 B：B 新聞台 (社會秩序視角 + 攝影師) -->
+                <div id="btn-stance-public" class="bg-white border-3 border-cozy-charcoal rounded-[24px] p-5 shadow-cozy-flat-lg hover:translate-y-[-6px] hover:shadow-[8px_12px_0px_0px_#2d2319] transition-all cursor-pointer flex flex-col items-center text-center group">
+                    <div class="w-full h-[180px] bg-[#e0f2fe] border-2 border-cozy-charcoal rounded-2xl overflow-hidden p-3 mb-4 flex items-center justify-center relative">
+                        <svg class="w-full h-full max-h-[160px]" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M-10 135 Q50 110 110 135 Z" fill="#8faebf" opacity="0.3" stroke="#2d2319" stroke-width="2"/>
+                            <!-- B-News Van -->
+                            <g transform="translate(10, 52)">
+                                <ellipse cx="58" cy="85" rx="50" ry="8" fill="#8faebf" opacity="0.5"/>
+                                <rect x="10" y="15" width="95" height="65" rx="14" fill="#fff" stroke="#2d2319" stroke-width="3.5" />
+                                <rect x="75" y="15" width="30" height="40" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" />
+                                <rect x="22" y="25" width="22" height="18" rx="4" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5" />
+                                <rect x="52" y="25" width="22" height="18" rx="4" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5" />
+                                <circle cx="35" cy="78" r="14" fill="#2d2319" />
+                                <circle cx="35" cy="78" r="5" fill="#fff" stroke="#2d2319" stroke-width="2.5" />
+                                <circle cx="85" cy="78" r="14" fill="#2d2319" />
+                                <circle cx="85" cy="78" r="5" fill="#fff" stroke="#2d2319" stroke-width="2.5" />
+                                <path d="M 50 15 L 50 2" stroke="#2d2319" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M 38 -5 Q 50 8 62 -5" stroke="#2d2319" stroke-width="3.5" fill="none"/>
+                                <rect x="16" y="52" width="56" height="18" rx="4" fill="#8faebf" stroke="#2d2319" stroke-width="2"/>
+                                <text x="44" y="65" fill="#fff" font-family="sans-serif" font-weight="900" font-size="9.5" text-anchor="middle">B-NEWS</text>
+                            </g>
+                            <!-- 攝影師肩扛攝影機 (極簡幾何無五官) -->
+                            <g transform="translate(130, 10)">
+                                <ellipse cx="45" cy="138" rx="24" ry="6" fill="#2d2319" opacity="0.15"/>
+                                <line x1="36" y1="110" x2="36" y2="135" stroke="#2d2319" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="54" y1="110" x2="54" y2="135" stroke="#2d2319" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M 22 75 C 10 90, 80 90, 68 75 L 64 110 L 26 110 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                <rect x="40" y="62" width="10" height="15" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                <circle cx="45" cy="50" r="22" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                <rect x="10" y="32" width="28" height="18" rx="3" fill="#2d2319"/>
+                                <polygon points="10,38 0,30 0,52" fill="#2d2319"/>
+                                <circle cx="28" cy="41" r="4" fill="#dfb76c"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-black text-cozy-sky tracking-wider uppercase bg-[#e0f2fe] px-3.5 py-1 rounded-full border-2 border-cozy-charcoal mb-2">焦點：社會大眾與交通民怨</span>
+                    <h3 class="text-lg font-black font-serif text-cozy-charcoal">B 新聞台 (社會秩序)</h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="explore-stage" class="hidden flex-grow bg-cozy-paper z-10 flex flex-col p-4 md:p-6 transition-all duration-500">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 sm:mb-4 border-b-2 border-cozy-charcoal pb-3 gap-3">
+                <div>
+                    <h2 class="text-base font-black text-cozy-charcoal flex items-center font-serif">
+                        <i class="fa-solid fa-microphone-lines mr-2.5 text-cozy-amber text-xl"></i>第二關・現場採訪
+                    </h2>
+                </div>
+            </div>
+
+            <div class="scene-hint" role="note">
+                <span class="scene-hint-icon" aria-hidden="true">
+                    <svg class="icon-mouse" viewBox="0 0 24 24" fill="none" stroke="#2d2319" stroke-width="2" stroke-linejoin="round">
+                        <rect x="6" y="3" width="12" height="18" rx="6" fill="#faf6f0"/>
+                        <path class="mouse-btn" d="M12 3a6 6 0 0 0-6 6v1h6z" fill="#faf6f0"/>
+                        <path d="M12 3v7M6 10h12" stroke-linecap="round"/>
+                    </svg>
+                    <svg class="icon-tap" viewBox="0 0 24 24" fill="none" stroke="#2d2319" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/>
+                        <path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/>
+                        <path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4-2l-2.8-3.7a1.5 1.5 0 0 1 2.3-1.9L9 15"/>
+                    </svg>
+                </span>
+                <span>點擊畫面中的插圖，探索不同情境！</span>
+            </div>
+            <div id="scene-frame" class="relative bg-white border-3 border-cozy-charcoal rounded-[24px] overflow-hidden p-1 sm:p-2 shadow-cozy-inset lg:flex-grow lg:flex lg:items-center">
+                <!-- 直式：場景切換 -->
+                <button id="scene-prev" type="button" class="scene-pager scene-nav prev" aria-label="上一個場景"><svg viewBox="0 0 34 46" aria-hidden="true"><polygon points="30,4 30,42 4,23" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/></svg></button>
+                <button id="scene-next" type="button" class="scene-pager scene-nav next" aria-label="下一個場景"><svg viewBox="0 0 34 46" aria-hidden="true"><polygon points="4,4 4,42 30,23" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/></svg></button>
+                <div id="scene-label" class="scene-pager scene-label"></div>
+                <div id="scene-dots" class="scene-pager scene-dots"></div>
+
+                
+                
+
+                <div id="explore-container" class="scene-scroller relative w-full overflow-x-auto overflow-y-hidden p-1 sm:p-2">
+                    <div class="relative w-full max-w-[75rem] mx-auto bg-[#fcf9f2] rounded-2xl border-2 border-cozy-charcoal/20 overflow-hidden shadow-cozy-inset">
+                        <svg id="scene-svg" class="w-full h-auto block select-none" viewBox="0 0 1236 708" fill="none" xmlns="http://www.w3.org/2000/svg" style="aspect-ratio: 1236 / 708;">
+                            
+                            <!-- 背景建築與街道 -->
+                            <rect width="1236" height="708" fill="#fcf6ec"/>
+                            <path d="M 0 0 L 1236 0 L 1236 380 L 0 380 Z" fill="#fbf0e4"/>
+                            <circle cx="1100" cy="90" r="45" fill="#fde6d2" opacity="0.6"/>
+
+                            <g stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round">
+                                <rect x="30" y="110" width="130" height="230" rx="8" fill="#fdfdfd"/>
+                                <polygon points="10,115 95,45 180,115" fill="#fca5a5"/>
+                                <rect x="200" y="140" width="110" height="200" rx="6" fill="#fdfdfd"/>
+                                
+                                <rect x="820" y="90" width="160" height="250" rx="10" fill="#fdfdfd"/>
+                                <polygon points="790,100 900,30 1010,100" fill="#8faebf"/>
+                                <rect x="1000" y="130" width="180" height="210" rx="10" fill="#fdfdfd"/>
+                            </g>
+
+                            <!-- 人行道與車道線 -->
+                            <path d="M 0 340 L 1236 340 L 1236 420 L 0 420 Z" fill="#e8dcc8" stroke="#2d2319" stroke-width="3"/>
+                            <line x1="0" y1="380" x2="1236" y2="380" stroke="#ded2c3" stroke-width="2" stroke-dasharray="20 10"/>
+
+                            <path d="M 0 420 L 1236 420 L 1236 708 L 0 708 Z" fill="#42372c" stroke="#2d2319" stroke-width="4"/>
+                            <line x1="0" y1="560" x2="1236" y2="560" stroke="#dfb76c" stroke-width="5" stroke-dasharray="24 16"/>
+
+                            <!-- 熱點 1：公車與計程車隊 (`traffic`) (極簡無表情) -->
+                            <g id="svg-item-traffic" class="interactive-svg-item" onclick="openInterviewModal('traffic')">
+                                <ellipse cx="230" cy="590" rx="190" ry="25" fill="#2d2319" opacity="0.35"/>
+                                
+                                <g transform="translate(20, 425) scale(0.95)">
+                                    <rect x="0" y="35" width="125" height="55" rx="14" fill="#dfb76c" stroke="#2d2319" stroke-width="4"/>
+                                    <path d="M 25 35 L 38 12 L 88 12 L 100 35 Z" fill="#fff" stroke="#2d2319" stroke-width="3.5"/>
+                                    <rect x="48" y="2" width="28" height="10" rx="3" fill="#2d2319"/>
+                                    <text x="62" y="9" fill="#dfb76c" font-family="sans-serif" font-weight="900" font-size="7" text-anchor="middle">TAXI</text>
+                                    <circle cx="30" cy="90" r="16" fill="#2d2319"/>
+                                    <circle cx="30" cy="90" r="5" fill="#fff" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="95" cy="90" r="16" fill="#2d2319"/>
+                                    <circle cx="95" cy="90" r="5" fill="#fff" stroke="#2d2319" stroke-width="2"/>
+                                </g>
+
+                                <g transform="translate(130, 360) scale(1.05)">
+                                    <rect x="0" y="20" width="250" height="130" rx="24" fill="#8faebf" stroke="#2d2319" stroke-width="4.5"/>
+                                    <rect x="0" y="110" width="250" height="15" fill="#2d2319"/>
+                                    <circle cx="60" cy="150" r="26" fill="#2d2319"/>
+                                    <circle cx="190" cy="150" r="26" fill="#2d2319"/>
+                                    <rect x="200" y="90" width="40" height="16" rx="4" fill="#dfb76c" stroke="#2d2319" stroke-width="2"/>
+                                    <text x="220" y="102" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="9" text-anchor="middle">208</text>
+
+                                    <!-- 乾淨無表情車窗剪影 -->
+                                    <rect x="18" y="35" width="60" height="50" rx="8" fill="#fff" stroke="#2d2319" stroke-width="3.5"/>
+                                    <circle cx="48" cy="52" r="13" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5"/>
+
+                                    <rect x="92" y="35" width="60" height="50" rx="8" fill="#fff" stroke="#2d2319" stroke-width="3.5"/>
+                                    <circle cx="122" cy="52" r="13" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5"/>
+
+                                    <rect x="166" y="35" width="60" height="50" rx="8" fill="#fff" stroke="#2d2319" stroke-width="3.5"/>
+                                    <circle cx="196" cy="52" r="13" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5"/>
+                                </g>
+
+                                <g transform="translate(160, 310)">
+                                    <path d="M 10 30 L 40 30 L 45 40 L 50 30 L 110 30 A 10 10 0 0 0 120 20 L 120 10 A 10 10 0 0 0 110 0 L 10 0 A 10 10 0 0 0 10 30 Z" fill="#fff" stroke="#2d2319" stroke-width="3" stroke-linejoin="round"/>
+                                    <text x="60" y="19" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="12" text-anchor="middle">叭叭！</text>
+                                </g>
+                            </g>
+
+                            <!-- 熱點 2：外送員與機車 (`delivery`) (無表情極簡) -->
+                            <g id="svg-item-delivery" class="interactive-svg-item" onclick="openInterviewModal('delivery')">
+                                <ellipse cx="500" cy="640" rx="70" ry="16" fill="#2d2319" opacity="0.35"/>
+                                <g transform="translate(430, 500) scale(1.05)">
+                                    <circle cx="30" cy="115" r="20" fill="#2d2319" />
+                                    <circle cx="115" cy="115" r="20" fill="#2d2319" />
+                                    <path d="M 30 115 L 115 115 L 100 80 L 45 80 Z" stroke="#2d2319" stroke-width="4" fill="#8faebf"/>
+                                    <rect x="5" y="42" width="45" height="45" rx="8" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5" />
+                                    <text x="27" y="68" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">外送箱</text>
+
+                                    <line x1="70" y1="70" x2="60" y2="120" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                                    <path d="M 55 38 C 45 50, 85 50, 75 38 L 73 78 L 53 78 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <rect x="58" y="32" width="10" height="12" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="63" cy="24" r="15" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                    <path d="M 45 18 C 45 5, 81 5, 81 18 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="3"/>
+                                </g>
+                            </g>
+
+                            <!-- 熱點 3：治安警察與人牆拒馬 (`police`) -->
+                            <g id="svg-item-police" class="interactive-svg-item" onclick="openInterviewModal('police')">
+                                <ellipse cx="690" cy="485" rx="90" ry="12" fill="#2d2319" opacity="0.3"/>
+                                
+                                <g transform="translate(610, 290) scale(1.05)">
+                                    <path d="M 33 82 L 63 82 L 60 120 L 36 120 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <rect x="43" y="68" width="10" height="15" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="55" r="18" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                    <path d="M 28 42 Q 48 26 68 42 Z" fill="#2d2319" stroke="#2d2319" stroke-width="2"/>
+                                </g>
+
+                                <g transform="translate(660, 280) scale(1.1)">
+                                    <path d="M 33 82 L 63 82 L 60 120 L 36 120 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <rect x="43" y="68" width="10" height="15" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="55" r="18" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                    <path d="M 28 42 Q 48 26 68 42 Z" fill="#2d2319" stroke="#2d2319" stroke-width="2"/>
+                                </g>
+
+                                <g transform="translate(710, 290) scale(1.05)">
+                                    <path d="M 33 82 L 63 82 L 60 120 L 36 120 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <rect x="43" y="68" width="10" height="15" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="55" r="18" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                    <path d="M 28 42 Q 48 26 68 42 Z" fill="#2d2319" stroke="#2d2319" stroke-width="2"/>
+                                </g>
+
+                                <g transform="translate(600, 420)">
+                                    <rect x="0" y="0" width="170" height="30" fill="#fff" stroke="#2d2319" stroke-width="4"/>
+                                    <line x1="20" y1="0" x2="0" y2="30" stroke="#e29b8c" stroke-width="10"/>
+                                    <line x1="60" y1="0" x2="40" y2="30" stroke="#e29b8c" stroke-width="10"/>
+                                    <line x1="100" y1="0" x2="80" y2="30" stroke="#e29b8c" stroke-width="10"/>
+                                    <line x1="140" y1="0" x2="120" y2="30" stroke="#e29b8c" stroke-width="10"/>
+                                    <rect x="0" y="0" width="170" height="30" fill="none" stroke="#2d2319" stroke-width="4"/>
+                                    <line x1="15" y1="30" x2="15" y2="55" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                                    <line x1="155" y1="30" x2="155" y2="55" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                                </g>
+                            </g>
+
+                            <!-- 熱點 4：散落傳單 (`leaflet`) -->
+                            <g id="svg-item-leaflet" class="interactive-svg-item" onclick="openInterviewModal('leaflet')">
+                                <ellipse cx="780" cy="640" rx="60" ry="12" fill="#2d2319" opacity="0.2"/>
+                                <g transform="translate(730, 580) scale(1.1)">
+                                    <rect x="15" y="15" width="60" height="42" rx="5" fill="#fff" stroke="#2d2319" stroke-width="3" transform="rotate(15 50 40)"/>
+                                    <line x1="25" y1="28" x2="65" y2="28" stroke="#2d2319" stroke-width="2" transform="rotate(15 50 40)"/>
+                                    <rect x="45" y="25" width="55" height="40" rx="5" fill="#fff" stroke="#2d2319" stroke-width="3" transform="rotate(-8 70 40)"/>
+                                    <line x1="55" y1="35" x2="95" y2="35" stroke="#e29b8c" stroke-width="3" transform="rotate(-8 70 40)"/>
+                                </g>
+                            </g>
+
+                            <!-- 熱點 5：罷工勞工群眾 (`labor`) -->
+                            <g id="svg-item-labor" class="interactive-svg-item" onclick="openInterviewModal('labor')">
+                                <ellipse cx="960" cy="510" rx="200" ry="24" fill="#2d2319" opacity="0.3"/>
+
+                                <g opacity="0.4">
+                                    <ellipse cx="820" cy="330" rx="14" ry="14" fill="#2d2319"/>
+                                    <ellipse cx="860" cy="320" rx="15" ry="15" fill="#2d2319"/>
+                                    <ellipse cx="900" cy="310" rx="16" ry="16" fill="#2d2319"/>
+                                    <ellipse cx="940" cy="315" rx="15" ry="15" fill="#2d2319"/>
+                                    <ellipse cx="980" cy="310" rx="16" ry="16" fill="#2d2319"/>
+                                    <ellipse cx="1020" cy="320" rx="15" ry="15" fill="#2d2319"/>
+                                    <path d="M 800 350 Q 940 310 1080 350 Z" fill="#2d2319"/>
+                                </g>
+
+                                <g transform="translate(805, 230)">
+                                    <line x1="10" y1="0" x2="10" y2="150" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                                    <path d="M 12 10 Q 40 0 70 15 Q 40 30 12 40 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="3"/>
+                                    <text x="35" y="24" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="10" text-anchor="middle">團結</text>
+                                </g>
+
+                                <g transform="translate(1085, 230)">
+                                    <line x1="10" y1="0" x2="10" y2="150" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                                    <path d="M 12 10 Q 40 0 70 15 Q 40 30 12 40 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="3"/>
+                                    <text x="35" y="24" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="10" text-anchor="middle">勝訴</text>
+                                </g>
+
+                                <g transform="translate(810, 310) scale(0.95)">
+                                    <path d="M 28 80 C 18 90, 78 90, 68 80 L 63 125 L 33 125 Z" fill="#8faebf" stroke="#2d2319" stroke-width="4"/>
+                                    <rect x="43" y="68" width="10" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="52" r="20" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                </g>
+
+                                <g transform="translate(860, 290) scale(0.98)">
+                                    <line x1="70" y1="20" x2="70" y2="90" stroke="#2d2319" stroke-width="3"/>
+                                    <rect x="42" y="5" width="56" height="28" rx="4" fill="#fff" stroke="#2d2319" stroke-width="3"/>
+                                    <text x="70" y="23" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">還我休息</text>
+                                    <path d="M 28 80 C 18 90, 78 90, 68 80 L 63 125 L 33 125 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="4"/>
+                                    <rect x="43" y="68" width="10" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="52" r="20" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                </g>
+
+                                <g transform="translate(905, 280) scale(1.0)">
+                                    <line x1="70" y1="20" x2="70" y2="90" stroke="#2d2319" stroke-width="3"/>
+                                    <rect x="42" y="5" width="56" height="28" rx="4" fill="#fff" stroke="#2d2319" stroke-width="3"/>
+                                    <text x="70" y="23" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">輪班隔11休</text>
+                                    <path d="M 28 80 C 18 90, 78 90, 68 80 L 63 125 L 33 125 Z" fill="#8faebf" stroke="#2d2319" stroke-width="4"/>
+                                    <rect x="43" y="68" width="10" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="52" r="20" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                </g>
+
+                                <g transform="translate(950, 285) scale(1.15)">
+                                    <path d="M 30 75 C 20 85, 90 85, 80 75 L 75 125 L 35 125 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="4" stroke-linejoin="round" />
+                                    <rect x="45" y="62" width="10" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="50" cy="48" r="21" fill="#fff5ec" stroke="#2d2319" stroke-width="4"/>
+                                    <path d="M 28 34 C 28 18, 72 18, 72 34 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5" />
+                                    <text x="50" y="31" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">必勝</text>
+                                </g>
+
+                                <g transform="translate(1000, 295) scale(1.05)">
+                                    <path d="M 28 80 C 18 90, 78 90, 68 80 L 63 125 L 33 125 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="4"/>
+                                    <rect x="43" y="68" width="10" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="52" r="20" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                </g>
+
+                                <g transform="translate(1045, 305) scale(1.0)">
+                                    <line x1="70" y1="30" x2="70" y2="90" stroke="#2d2319" stroke-width="3"/>
+                                    <rect x="45" y="10" width="55" height="28" rx="4" fill="#fff" stroke="#2d2319" stroke-width="3"/>
+                                    <text x="72" y="27" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">拒絕過勞</text>
+                                    <path d="M 28 80 C 18 90, 78 90, 68 80 L 63 125 L 33 125 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="4"/>
+                                    <rect x="43" y="68" width="10" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="48" cy="52" r="20" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                                </g>
+
+                                <g transform="translate(805, 375)">
+                                    <rect x="0" y="0" width="310" height="38" rx="8" fill="#e29b8c" stroke="#2d2319" stroke-width="4"/>
+                                    <text x="155" y="24" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="14" text-anchor="middle">✊ 落實輪班休息權！嚴禁無限期過勞</text>
+                                    <line x1="12" y1="-10" x2="12" y2="70" stroke="#2d2319" stroke-width="4" stroke-linecap="round"/>
+                                    <line x1="298" y1="-10" x2="298" y2="70" stroke="#2d2319" stroke-width="4" stroke-linecap="round"/>
+                                </g>
+                            </g>
+
+                            <!-- 熱點 6：罷工家屬媽媽與帳篷 (`family`) -->
+                            <g id="svg-item-family" class="interactive-svg-item" onclick="openInterviewModal('family')">
+                                <ellipse cx="1110" cy="650" rx="100" ry="16" fill="#2d2319" opacity="0.3"/>
+
+                                <!-- 帳篷背景 -->
+                                <g transform="translate(1010, 480) scale(1.05)">
+                                    <polygon points="10,140 70,40 130,140" fill="#e29b8c" stroke="#2d2319" stroke-width="4" stroke-linejoin="round"/>
+                                    <polygon points="32,140 70,75 108,140" fill="#fff" stroke="#2d2319" stroke-width="3" stroke-linejoin="round"/>
+                                </g>
+
+                                <!-- 媽媽抱 Baby 實心構造 -->
+                                <g transform="translate(1110, 520) scale(1.0)">
+                                    <ellipse cx="40" cy="115" rx="45" ry="12" fill="#dfb76c" stroke="#2d2319" stroke-width="2.5"/>
+                                    <rect x="-5" y="98" width="10" height="16" rx="2" fill="#8faebf" stroke="#2d2319" stroke-width="1.8"/>
+
+                                    <path d="M 20 52 L 60 52 L 68 112 L 12 112 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <rect x="33" y="38" width="14" height="18" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                                    <circle cx="40" cy="28" r="18" fill="#2d2319"/>
+                                    <circle cx="40" cy="30" r="15" fill="#fff5ec" stroke="#2d2319" stroke-width="2.8"/>
+
+                                    <path d="M 16 62 Q 40 88 64 62" fill="none" stroke="#2d2319" stroke-width="9" stroke-linecap="round"/>
+                                    <path d="M 16 62 Q 40 88 64 62" fill="none" stroke="#8faebf" stroke-width="5" stroke-linecap="round"/>
+
+                                    <g transform="translate(25, 65) rotate(-6)">
+                                        <ellipse cx="15" cy="10" rx="16" ry="10" fill="#f5b5a6" stroke="#2d2319" stroke-width="2" />
+                                        <circle cx="5" cy="6" r="6" fill="#fff5ec" stroke="#2d2319" stroke-width="1.8"/>
+                                    </g>
+                                </g>
+                            </g>
+                        
+                        </svg>
+                    </div>
+                </div>
+
+                <div id="interview-modal-overlay" class="hidden fixed inset-0 bg-cozy-charcoal/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[60] p-0 sm:p-4" role="dialog" aria-modal="true">
+                    <div id="interview-card" class="bg-[#fcf9f2] sm:border-3 border-cozy-charcoal rounded-none sm:rounded-3xl w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[90dvh] p-3 sm:p-5 shadow-cozy-flat-lg relative flex flex-col animate-illustration" style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));">
+                        
+                        <div class="flex items-center justify-between border-b-2 border-cozy-charcoal pb-3 mb-3 flex-shrink-0">
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                <span id="modal-target-badge" class="px-3 py-1 rounded-full text-xs font-black"></span>
+                                <h4 id="modal-target-title" class="font-black text-cozy-charcoal text-sm font-serif"></h4>
+                            </div>
+                            <button id="btn-close-interview-modal" aria-label="關閉" class="flex-shrink-0 w-10 h-10 flex items-center justify-center text-cozy-charcoal hover:bg-cozy-rose/20 transition-all p-1.5 bg-cozy-paper border-2 border-cozy-charcoal rounded-full shadow-cozy-flat-sm">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- 放大 SVG 特寫視窗 (顯現真實情緒神情) -->
+                        <div id="modal-zoom-frame" class="w-full h-36 sm:h-48 bg-white border-2 border-cozy-charcoal rounded-2xl flex items-center justify-center mb-3 relative overflow-hidden shadow-cozy-inset bg-[#fcf9f2] flex-shrink-0">
+                            <div id="modal-zoom-svg" class="w-full h-full flex items-center justify-center p-2"></div>
+                        </div>
+
+                        <!-- 分頁：採訪對話／採訪手札 -->
+                        <div id="modal-tabs" class="flex gap-2 mb-2 flex-shrink-0" role="tablist">
+                            <button id="tab-chat" type="button" role="tab" class="modal-tab is-active">💬 採訪對話</button>
+                            <button id="tab-notebook" type="button" role="tab" class="modal-tab">📒 採訪手札 <span id="modal-notebook-count" class="notebook-count">0</span></button>
+                        </div>
+
+                        <!-- 對話紀錄區（提問選項就在對話中） -->
+                        <div id="pane-chat" class="flex-1 min-h-0 flex flex-col overflow-hidden bg-white border-2 border-cozy-charcoal rounded-2xl shadow-cozy-inset">
+                            <div id="modal-chat-history" class="flex-1 min-h-[10rem] sm:max-h-[50dvh] overflow-y-auto overscroll-contain space-y-2.5 p-3 text-xs sm:text-[0.8125rem]"></div>
+                            <div id="modal-ask-panel" class="ask-panel flex-shrink-0"></div>
+                        </div>
+
+                        <!-- 採訪手札（錄入的證言存放處） -->
+                        <div id="pane-notebook" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-[#fffdf8] border-2 border-cozy-charcoal rounded-2xl p-3 shadow-cozy-inset">
+                            <div id="modal-notebook-list" class="flex-1 min-h-[10rem] sm:max-h-[48dvh] overflow-y-auto overscroll-contain space-y-2.5 pr-1"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 底部操作列 -->
+            <div class="action-bar">
+                <div class="min-w-0">
+                    <div class="text-sm font-black text-cozy-charcoal">已訪問 <span id="clue-count">0 / 6</span>・手札 <span class="js-note-count">0</span> 則</div>
+                </div>
+                <div class="flex gap-2 flex-shrink-0">
+                    <button type="button" class="js-open-notebook action-btn bg-white"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span class="hidden sm:inline">採訪手札</span> <span class="js-note-count">0</span></button>
+                    <button id="go-to-synthesis-btn" type="button" class="action-btn bg-cozy-amber">前往寫稿 →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="synthesis-stage" class="hidden flex-grow bg-cozy-paper z-10 flex flex-col p-4 md:p-6 transition-all duration-500">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 sm:mb-4 border-b-2 border-cozy-charcoal pb-3 gap-3">
+                <div>
+                    <h2 class="text-base font-black text-cozy-charcoal flex items-center font-serif">
+                        <i class="fa-solid fa-newspaper mr-2.5 text-cozy-amber text-xl"></i>第三關：數位新聞編輯室 (撰稿與標題)
+                    </h2>
+                </div>
+            </div>
+
+            <div class="mb-4">
+            <div class="bias-strip">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[0.75rem] font-black text-cozy-charcoal font-serif whitespace-nowrap">⚖️ 採訪資訊偏向比例</span>
+                    <span class="js-bias-summary text-[0.6875rem] font-black text-slate-500 truncate">尚無證言</span>
+                </div>
+                <div class="js-bias-bar flex h-4 w-full rounded-full border-2 border-cozy-charcoal overflow-hidden bg-slate-100"></div>
+                <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 mt-1.5 text-[0.625rem] font-black text-cozy-charcoal">
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#e29b8c] border border-cozy-charcoal"></i>同理勞權 <span class="js-bias-n-labor">0</span></span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#dfb76c] border border-cozy-charcoal"></i>中立事實 <span class="js-bias-n-neutral">0</span></span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#8faebf] border border-cozy-charcoal"></i>大眾不便 <span class="js-bias-n-public">0</span></span>
+                </div>
+            </div>
+            </div>
+
+            <button type="button" data-half="1" class="js-open-notebook notebook-cta lg:hidden w-full mb-3 action-btn justify-center">
+                <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg>
+                <span>打開採訪手札（可引用到導言）</span>
+                <span class="notebook-cta-count"><span class="js-note-count">0</span> 則</span>
+            </button>
+
+            <div class="flex-grow lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
+                <!-- 寬螢幕：左側採訪手札（可引用） -->
+                <aside class="hidden lg:flex lg:col-span-5 flex-col bg-[#fffdf8] border-3 border-cozy-charcoal rounded-3xl shadow-cozy-flat-sm overflow-hidden write-notes">
+                    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b-2 border-cozy-charcoal">
+                        <h3 class="text-sm font-black font-serif text-cozy-charcoal">📒 採訪手札・<span class="js-note-count">0</span> 則</h3>
+                        <span class="text-[0.6875rem] font-bold text-slate-500">點「引用」插入導言</span>
+                    </div>
+                    <div id="write-notebook-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-2.5"></div>
+                </aside>
+                <!-- 撰稿工作區 -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border-3 border-cozy-charcoal shadow-cozy-flat-sm flex flex-col justify-between lg:min-h-[460px]">
+                    <div id="drafting-workspace" class="space-y-4">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="space-y-1">
+                                <label for="student-class" class="text-xs font-black text-cozy-charcoal block">班級 <span class="req">*</span></label>
+                                <input type="text" id="student-class" maxlength="10" placeholder="高一1班" class="form-input">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="student-no" class="text-xs font-black text-cozy-charcoal block">座號 <span class="req">*</span></label>
+                                <input type="text" id="student-no" maxlength="4" inputmode="numeric" placeholder="12" class="form-input">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="student-name" class="text-xs font-black text-cozy-charcoal block">姓名 <span class="req">*</span></label>
+                                <input type="text" id="student-name" maxlength="12" placeholder="王小明" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="draft-paper-name" class="text-xs font-black text-cozy-charcoal block tracking-wide">報社名稱 <span class="req">*</span></label>
+                            <input type="text" id="draft-paper-name" maxlength="12" placeholder="例如：青春公民報（會印在報紙最上方）" class="w-full bg-white border-2 border-cozy-charcoal rounded-xl p-2 text-xs text-cozy-charcoal focus:outline-none">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="draft-headline" class="text-xs font-black text-cozy-charcoal block tracking-wide">新聞主標題 <span class="req">*</span></label>
+                            <input type="text" id="draft-headline" placeholder="例如：過勞班表壓垮生存尊嚴，罷工技術員靜坐發聲" class="form-input">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-xs font-black text-cozy-charcoal block tracking-wide">新聞副標題</label>
+                            <input type="text" id="draft-subtitle" placeholder="例如：通勤公車受阻，交通癱瘓與基層過勞修法背景拉鋸" class="w-full bg-white border-2 border-cozy-charcoal rounded-xl p-2 text-xs text-cozy-charcoal focus:outline-none">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="draft-lead" class="text-xs font-black text-cozy-charcoal block tracking-wide">新聞報導導言 / 重點第一段 <span class="req">*</span></label>
+                            <textarea id="draft-lead" rows="5" placeholder="結合手札裡的證言撰寫導言，可點證言旁的「引用」直接插入。" class="w-full bg-white border-2 border-cozy-charcoal rounded-xl p-2 text-xs text-cozy-charcoal focus:outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="pt-1 space-y-2">
+                            <p id="draft-status" class="text-xs font-bold text-[#8a3a2a]" aria-live="polite"></p>
+                            <button id="btn-submit-draft" class="w-full bg-cozy-amber hover:bg-[#f5c678] text-cozy-charcoal border-3 border-cozy-charcoal font-black py-3 rounded-2xl text-xs sm:text-sm tracking-wider transition-all shadow-cozy-flat-sm transform hover:translate-y-[-2px] flex items-center justify-center space-x-1.5">
+                                <span>完成撰稿，送交排版 ➔</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-stage" class="hidden flex-grow bg-cozy-paper z-10 flex flex-col p-4 md:p-6 transition-all duration-500">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 sm:mb-4 border-b-2 border-cozy-charcoal pb-3 gap-3">
+                <div>
+                    <h2 class="text-base font-black text-cozy-charcoal flex items-center font-serif">
+                        <i class="fa-solid fa-newspaper text-cozy-rose text-xl mr-2.5"></i>第四關：<span class="js-paper-name"></span>頭版要聞 (完成品展區)
+                    </h2>
+                </div>
+            </div>
+
+            <!-- 單欄純粹報紙成果容器 (#newspaper-print-container) -->
+            <div class="max-w-4xl mx-auto w-full">
+                <div id="newspaper-print-container" class="bg-[#fbf8f0] border-4 border-double border-cozy-charcoal p-4 sm:p-6 md:p-8 rounded-[20px] sm:rounded-[28px] shadow-cozy-flat-lg flex flex-col font-serif relative space-y-4">
+                    
+                    <!-- 1. 報頭 Masthead -->
+                    <div class="border-b-4 border-double border-cozy-charcoal pb-3 text-center">
+                        <div class="flex flex-wrap justify-between items-center gap-x-3 text-[0.625rem] md:text-xs text-slate-600 font-sans font-bold border-b border-cozy-charcoal/20 pb-1 mb-2">
+                            <span>第 101 期專刊</span>
+                            <span id="paper-issue-date">登報日期：2026 / 07 / 24</span>
+                        </div>
+                        <h1 id="paper-masthead" class="text-3xl md:text-5xl font-black tracking-[0.3em] text-cozy-charcoal font-serif my-1 px-2 break-words max-w-full"></h1>
+                        <div class="flex flex-wrap justify-center sm:justify-between items-center gap-x-3 gap-y-1 text-[0.6875rem] md:text-xs font-sans font-black mt-2 pt-1 border-t border-cozy-charcoal/30">
+                            <span>翰林公民與社會 數位探究報導</span>
+                            <span id="paper-stance-label" class="bg-cozy-charcoal text-white px-3 py-0.5 rounded text-[0.625rem] font-black"></span>
+                            <span>今日頭版特刊</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. 學生署名 -->
+                    <div id="paper-student-info" class="bg-white/80 border-2 border-cozy-charcoal p-2.5 rounded-xl text-xs md:text-sm font-bold text-cozy-charcoal text-center font-sans shadow-cozy-inset"></div>
+
+                    <!-- 3. 新聞主副標題 -->
+                    <div class="text-center space-y-2 py-2 border-b-2 border-cozy-charcoal/20">
+                        <h2 id="generated-headline" class="editable-field text-xl md:text-3xl font-black text-cozy-charcoal leading-tight break-words" contenteditable="true" spellcheck="false" data-placeholder="輸入新聞主標題" title="點擊即可修改主標題"></h2>
+                        <h3 id="generated-subtitle" class="editable-field text-xs md:text-base font-bold text-slate-700 italic break-words" contenteditable="true" spellcheck="false" data-placeholder="輸入副標題" title="點擊即可修改副標題"></h3>
+                    </div>
+
+                    <!-- 4. 頭版大圖插圖與導言文章 -->
+                    <div class="flex flex-col space-y-4 pt-2">
+                        <figure class="m-0 space-y-1.5">
+                            <div id="paper-image-container" class="w-full aspect-[12/5] border-2 border-cozy-charcoal rounded-2xl overflow-hidden shadow-cozy-inset bg-white flex items-center justify-center"></div>
+                            <figcaption id="paper-image-caption" class="text-center text-xs md:text-sm font-black text-cozy-charcoal leading-relaxed"></figcaption>
+                        </figure>
+                        <div class="space-y-2">
+                            <h4 class="text-xs md:text-sm font-black text-cozy-charcoal font-sans border-b border-cozy-charcoal/30 pb-1">📰 【現場特派導言報導】</h4>
+                            <p id="generated-lead" contenteditable="true" spellcheck="false" data-placeholder="輸入導言" class="editable-field whitespace-pre-line break-words text-sm md:text-base leading-relaxed text-slate-900 font-serif text-justify indent-6 bg-white/60 p-4 md:p-5 rounded-2xl border border-cozy-charcoal/20 shadow-cozy-inset"></p>
+                        </div>
+                    </div>
+
+                    <!-- 5. 教師手動批改與評分簽章區 -->
+                    <div class="bg-[#fff9f0] border-2 border-dashed border-cozy-charcoal/60 rounded-2xl p-4 space-y-3 mt-4 font-sans">
+                        <div class="flex flex-wrap gap-2 justify-between items-center pb-2 border-b border-cozy-charcoal/30">
+                            <h4 class="text-xs md:text-sm font-black text-cozy-charcoal flex items-center">
+                                <i class="fa-solid fa-pen-ruler text-cozy-amber mr-2 text-base"></i> 指導老師批改與簽定評分欄：
+                            </h4>
+                            <div class="text-xs md:text-sm font-black text-cozy-charcoal bg-white px-3.5 py-1.5 rounded-xl border border-cozy-charcoal/40 shadow-cozy-flat-sm">
+                                實作成績：<span class="inline-block w-16 text-center border-b-2 border-cozy-charcoal font-mono">&nbsp;</span> 分
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-500 pt-1 space-y-2.5">
+                            <p class="font-bold text-cozy-charcoal">評語與講評：</p>
+                            <div class="border-b border-slate-300 h-6"></div>
+                            <div class="border-b border-slate-300 h-6"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 底部動作欄：匯出 PDF -->
+                <div class="flex flex-col sm:flex-row gap-2 justify-end items-stretch sm:items-center pt-4">
+                    <button id="btn-export-pdf" class="justify-center bg-cozy-amber hover:bg-[#f5c678] text-cozy-charcoal border-2 border-cozy-charcoal font-black text-xs px-6 py-2.5 rounded-xl transition-all shadow-cozy-flat-sm flex items-center gap-1.5 disabled:opacity-70 disabled:cursor-wait">
+                        <span aria-hidden="true">📄</span>
+                        <span id="export-pdf-label">匯出 PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-modal-overlay" class="hidden fixed inset-0 bg-cozy-charcoal/50 backdrop-blur-sm flex items-center justify-center z-[70] p-4">
+            <div class="bg-white border-3 border-cozy-charcoal rounded-3xl max-w-sm w-full p-5 shadow-cozy-flat-lg text-center space-y-4 animate-illustration">
+                <div class="w-12 h-12 bg-[#fee2e2] text-cozy-rose rounded-full flex items-center justify-center mx-auto text-xl border-2 border-cozy-charcoal">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <p id="alert-modal-text" class="text-xs font-bold text-cozy-charcoal leading-relaxed whitespace-pre-line"></p>
+                <button id="btn-close-alert" class="bg-cozy-amber hover:bg-[#f5c678] text-cozy-charcoal border-2 border-cozy-charcoal font-black px-6 py-2 rounded-xl text-xs shadow-cozy-flat-sm">
+                    我知道了
+                </button>
+            </div>
+        </div>
+
+        <footer class="py-3 bg-cozy-paper border-t-2 border-cozy-charcoal flex flex-col sm:flex-row items-center justify-between px-4 text-[0.625rem] text-slate-500 gap-1.5 z-10 font-bold">
+            <div>翰林公民與社會 ── 媒體產製與新聞守門人</div>
+            <div>© 全國數位探究與媒體素養實作教材小組</div>
+        </footer>
+
+    </div>
+
+    <script>
+        let audioCtx = null;
+        function playCozyBeep(type) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'camera') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.22);
+                } else if (type === 'clue') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.32);
+                }
+            } catch (e) { console.warn("Audio blocked:", e); }
+        }
+
+        let apiKey = ""; 
+        let currentStance = ""; 
+        let biasScore = 0; 
+        let selectedNotes = []; 
+        let interviewedTargets = []; 
+        let currentInterviewTarget = null;
+        let currentPromptState = false; 
+
+        const hotspotsData = {
+            traffic: {
+                title: "受阻公車司機與乘客",
+                badge: "同理大眾不便",
+                badgeClass: "bg-[#e0f2fe] text-blue-800 border-2 border-cozy-charcoal",
+                bias: 1,
+                greeting: "「叭叭！路口封死了，整車趕著上班上學的通勤族都卡在這裡，大家真的很困擾！」",
+                quickQuestions: [
+                    "請問塞車耽誤了大家多久時間？",
+                    "理解罷工者的訴求嗎，還是覺得被無辜波及？",
+                    "有向公司或警方尋求其他改道協助嗎？"
+                ]
+            },
+            police: {
+                title: "現場管制治安警察",
+                badge: "維護社會秩序",
+                badgeClass: "bg-[#fff9f0] text-cozy-charcoal border-2 border-cozy-charcoal",
+                bias: 0,
+                greeting: "「我們警方在現場排成防線，目的是維護現場治安與用路人改道安全，同時確保憲法保障的罷工表達權。」",
+                quickQuestions: [
+                    "警方目前的交通管制作為為何？",
+                    "現場警民衝突情況是否獲得控制？",
+                    "對於受阻民眾的抱怨，警方如何處理？"
+                ]
+            },
+            labor: {
+                title: "罷工代表陳大哥與群眾",
+                badge: "同理勞方權益",
+                badgeClass: "bg-[#fee2e2] text-red-800 border-2 border-cozy-charcoal",
+                bias: -1,
+                greeting: "「實習記者你好，我們身後有這麼多沒日沒夜過勞的夥伴。大家是真的撐不住了，才會站出來爭取生存尊嚴。」",
+                quickQuestions: [
+                    "請問你們集體抗爭的核心訴求是什麼？",
+                    "連續超時加班，對技術員身體健康造成什麼負擔？",
+                    "這次靜坐導致交通癱瘓，想對受阻大眾說什麼？"
+                ]
+            },
+            leaflet: {
+                title: "地上散落的政策傳單",
+                badge: "中立政策事實",
+                badgeClass: "bg-[#fef3c7] text-amber-800 border-2 border-cozy-charcoal",
+                bias: 0,
+                greeting: "（現場散落著新舊勞動工時上限比照傳單，紀錄著淡旺季彈性調整與排班間隔條文爭議。）",
+                quickQuestions: [
+                    "解讀傳單上的新舊修法差異？",
+                    "資方與勞方對『彈性工時』的主要歧見何在？",
+                    "傳單上記錄的各界學者意見為何？"
+                ]
+            },
+            delivery: {
+                title: "焦急的外送員",
+                badge: "同理大眾不便",
+                badgeClass: "bg-[#e0f2fe] text-blue-800 border-2 border-cozy-charcoal",
+                bias: 1,
+                greeting: "「道路全被封死，我這單快超時了！被系統停權扣款的話，我今天一天就白跑了啊...」",
+                quickQuestions: [
+                    "封路對你們自僱外送員的生計衝擊有多大？",
+                    "有什麼想對抗議群眾發聲的嗎？",
+                    "目前打算如何處理這張延誤的訂單？"
+                ]
+            },
+            family: {
+                title: "小帳篷與罷工家屬媽媽",
+                badge: "同理勞方權益",
+                badgeClass: "bg-[#fee2e2] text-red-800 border-2 border-cozy-charcoal",
+                bias: -1,
+                greeting: "「孩子在帳篷裡剛睡著...我們想要的真的很卑微，就是懇求丈夫今晚能健全、提早回家睡上一覺。」",
+                quickQuestions: [
+                    "家人默默陪著在街頭抗爭的心情是什麼？",
+                    "希望資方與社會給予什麼樣的體諒？",
+                    "夜晚在帳篷裡過夜情況還好嗎？"
+                ]
+            }
+        };
+
+        const zoomSVGs = {
+            traffic: `
+                <svg viewBox="0 0 400 180" class="w-full h-full bg-[#fdfaf5]">
+                    <rect width="400" height="180" fill="#fdfaf5"/>
+                    <rect x="20" y="20" width="360" height="135" rx="20" fill="#8faebf" stroke="#2d2319" stroke-width="4" />
+                    <circle cx="100" cy="155" r="22" fill="#2d2319"/>
+                    <circle cx="280" cy="155" r="22" fill="#2d2319"/>
+                    
+                    <!-- 司機車窗 (極明顯的緊繃皺眉與流汗表情) -->
+                    <rect x="50" y="35" width="100" height="65" rx="8" fill="#fff" stroke="#2d2319" stroke-width="3" />
+                    <path d="M 75 78 L 115 78 L 120 100 L 70 100 Z" fill="#2d2319"/>
+                    <rect x="91" y="70" width="8" height="10" fill="#fff5ec" stroke="#2d2319" stroke-width="1.5"/>
+                    <circle cx="95" cy="58" r="14" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                    <path d="M 87 50 L 93 54 M 103 50 L 97 54" stroke="#2d2319" stroke-width="2.5"/>
+                    <circle cx="90" cy="58" r="2" fill="#2d2319"/><circle cx="100" cy="58" r="2" fill="#2d2319"/>
+                    <path d="M 90 66 Q 95 62 100 66" stroke="#2d2319" stroke-width="2" fill="none"/>
+                    <ellipse cx="106" cy="52" rx="2.5" ry="4" fill="#8faebf"/>
+
+                    <!-- 乘客車窗 (看手錶氣炸焦急表情) -->
+                    <rect x="170" y="35" width="180" height="65" rx="8" fill="#fff" stroke="#2d2319" stroke-width="3" />
+                    <path d="M 190 77 L 230 77 L 235 100 L 185 100 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="2"/>
+                    <rect x="206" y="69" width="8" height="10" fill="#fff5ec" stroke="#2d2319" stroke-width="1.5"/>
+                    <circle cx="210" cy="58" r="13" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5"/>
+                    <path d="M 202 51 L 207 55 M 218 51 L 213 55" stroke="#2d2319" stroke-width="2.5"/>
+                    <circle cx="205" cy="58" r="2" fill="#2d2319"/><circle cx="215" cy="58" r="2" fill="#2d2319"/>
+                    <ellipse cx="210" cy="65" rx="4" ry="3" fill="#2d2319"/>
+
+                    <rect x="290" y="115" width="50" height="22" rx="4" fill="#dfb76c" stroke="#2d2319" stroke-width="2.5" />
+                    <text x="315" y="130" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="11" text-anchor="middle">208 路</text>
+                </svg>`,
+
+            police: `
+                <svg viewBox="0 0 400 180" class="w-full h-full bg-[#fdfaf5]">
+                    <rect width="400" height="180" fill="#fdfaf5"/>
+                    <ellipse cx="200" cy="165" rx="160" ry="12" fill="#ded2c3"/>
+                    
+                    <!-- 警察 1 (肅穆專注表情) -->
+                    <g transform="translate(50, 10)">
+                        <rect x="42" y="90" width="26" height="38" fill="#2d2319"/>
+                        <path d="M 32 55 L 78 55 L 72 95 L 38 95 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5"/>
+                        <rect x="50" y="48" width="10" height="12" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="55" cy="36" r="16" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                        <path d="M 36 28 Q 55 14 74 28 Z" fill="#2d2319"/>
+                        <line x1="47" y1="31" x2="52" y2="31" stroke="#2d2319" stroke-width="2"/>
+                        <line x1="58" y1="31" x2="63" y2="31" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="50" cy="36" r="2" fill="#2d2319"/><circle cx="60" cy="36" r="2" fill="#2d2319"/>
+                        <line x1="50" y1="43" x2="60" y2="43" stroke="#2d2319" stroke-width="2"/>
+                    </g>
+
+                    <!-- 警察 2 (隊長) -->
+                    <g transform="translate(150, 5)">
+                        <rect x="42" y="90" width="26" height="38" fill="#2d2319"/>
+                        <path d="M 32 55 L 78 55 L 72 95 L 38 95 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5"/>
+                        <rect x="50" y="48" width="10" height="12" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="55" cy="36" r="16" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                        <path d="M 36 28 Q 55 14 74 28 Z" fill="#2d2319"/>
+                        <line x1="47" y1="31" x2="52" y2="31" stroke="#2d2319" stroke-width="2"/>
+                        <line x1="58" y1="31" x2="63" y2="31" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="50" cy="36" r="2" fill="#2d2319"/><circle cx="60" cy="36" r="2" fill="#2d2319"/>
+                        <line x1="50" y1="43" x2="60" y2="43" stroke="#2d2319" stroke-width="2"/>
+                    </g>
+
+                    <!-- 警察 3 -->
+                    <g transform="translate(250, 10)">
+                        <rect x="42" y="90" width="26" height="38" fill="#2d2319"/>
+                        <path d="M 32 55 L 78 55 L 72 95 L 38 95 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5"/>
+                        <rect x="50" y="48" width="10" height="12" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="55" cy="36" r="16" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                        <path d="M 36 28 Q 55 14 74 28 Z" fill="#2d2319"/>
+                        <line x1="47" y1="31" x2="52" y2="31" stroke="#2d2319" stroke-width="2"/>
+                        <line x1="58" y1="31" x2="63" y2="31" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="50" cy="36" r="2" fill="#2d2319"/><circle cx="60" cy="36" r="2" fill="#2d2319"/>
+                        <line x1="50" y1="43" x2="60" y2="43" stroke="#2d2319" stroke-width="2"/>
+                    </g>
+
+                    <g transform="translate(30, 115)">
+                        <rect x="0" y="15" width="340" height="28" fill="#fff" stroke="#2d2319" stroke-width="4"/>
+                        <line x1="20" y1="15" x2="0" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <line x1="70" y1="15" x2="50" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <line x1="120" y1="15" x2="100" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <line x1="170" y1="15" x2="150" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <line x1="220" y1="15" x2="200" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <line x1="270" y1="15" x2="250" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <line x1="320" y1="15" x2="300" y2="43" stroke="#e29b8c" stroke-width="12"/>
+                        <rect x="0" y="15" width="340" height="28" fill="none" stroke="#2d2319" stroke-width="4"/>
+                    </g>
+                </svg>`,
+
+            labor: `
+                <svg viewBox="0 0 400 180" class="w-full h-full bg-[#fdfaf5]">
+                    <rect width="400" height="180" fill="#fdfaf5"/>
+                    <g transform="translate(10, 5)">
+                        <g transform="translate(15, 5)">
+                            <line x1="10" y1="0" x2="10" y2="160" stroke="#2d2319" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M 12 10 Q 35 0 65 12 Q 35 25 12 35 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="2.5"/>
+                            <text x="35" y="22" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">工會</text>
+                        </g>
+
+                        <g transform="translate(325, 5)">
+                            <line x1="10" y1="0" x2="10" y2="160" stroke="#2d2319" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M 12 10 Q 35 0 65 12 Q 35 25 12 35 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="2.5"/>
+                            <text x="35" y="22" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">勝訴</text>
+                        </g>
+
+                        <!-- 1. 最左側勞工 (揮舞高舉拳頭 + 激昂喊口號表情) -->
+                        <g transform="translate(25, 20)">
+                            <path d="M 20 65 C 10 80, 70 80, 60 65 L 55 120 L 25 120 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5"/>
+                            <rect x="35" y="52" width="10" height="16" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                            <circle cx="40" cy="40" r="17" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                            <path d="M 29 33 L 36 37 M 51 33 L 44 37" stroke="#2d2319" stroke-width="2.5"/>
+                            <circle cx="33" cy="40" r="2" fill="#2d2319"/><circle cx="47" cy="40" r="2" fill="#2d2319"/>
+                            <ellipse cx="40" cy="47" rx="4" ry="5" fill="#2d2319"/>
+                        </g>
+
+                        <!-- 2. 左二勞工 (舉手牌：輪班隔11休) -->
+                        <g transform="translate(90, 10)">
+                            <line x1="45" y1="5" x2="45" y2="60" stroke="#2d2319" stroke-width="3"/>
+                            <rect x="15" y="0" width="60" height="26" rx="4" fill="#fff" stroke="#2d2319" stroke-width="2.5"/>
+                            <text x="45" y="16" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="9" text-anchor="middle">輪班隔11休</text>
+
+                            <path d="M 20 65 C 10 80, 70 80, 60 65 L 55 120 L 25 120 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5"/>
+                            <rect x="35" y="52" width="10" height="16" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                            <circle cx="40" cy="40" r="17" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                            <rect x="23" y="32" width="34" height="7" fill="#e29b8c" stroke="#2d2319" stroke-width="1.5"/>
+                            <circle cx="33" cy="42" r="2" fill="#2d2319"/><circle cx="47" cy="42" r="2" fill="#2d2319"/>
+                            <path d="M 34 48 Q 40 45 46 48" stroke="#2d2319" stroke-width="2" fill="none"/>
+                        </g>
+
+                        <!-- 3. 中央陳大哥 (核心發言人 + 擴音器 + 高分貝吶喊) -->
+                        <g transform="translate(160, 0)">
+                            <polygon points="10,55 48,35 48,75" fill="#dfb76c" stroke="#2d2319" stroke-width="3"/>
+                            <rect x="46" y="50" width="12" height="12" fill="#2d2319"/>
+
+                            <path d="M 75 60 L 135 60 L 128 125 L 82 125 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="4"/>
+                            <rect x="100" y="48" width="10" height="16" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                            <circle cx="105" cy="36" r="20" fill="#fff5ec" stroke="#2d2319" stroke-width="3.5"/>
+                            
+                            <path d="M 85 24 C 85 10, 125 10, 125 24 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="2.5" />
+                            <text x="105" y="21" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="8" text-anchor="middle">必勝</text>
+                            <path d="M 93 29 L 99 33 M 117 29 L 111 33" stroke="#2d2319" stroke-width="2.5"/>
+                            <circle cx="96" cy="36" r="2" fill="#2d2319"/><circle cx="114" cy="36" r="2" fill="#2d2319"/>
+                            <ellipse cx="105" cy="45" rx="6" ry="7" fill="#2d2319"/>
+                        </g>
+
+                        <!-- 4. 右二勞工 (舉手牌：拒絕過勞) -->
+                        <g transform="translate(235, 10)">
+                            <line x1="45" y1="5" x2="45" y2="60" stroke="#2d2319" stroke-width="3"/>
+                            <rect x="15" y="0" width="60" height="26" rx="4" fill="#fff" stroke="#2d2319" stroke-width="2.5"/>
+                            <text x="45" y="16" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="9" text-anchor="middle">拒絕過勞</text>
+
+                            <path d="M 20 65 C 10 80, 70 80, 60 65 L 55 120 L 25 120 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5"/>
+                            <rect x="35" y="52" width="10" height="16" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                            <circle cx="40" cy="40" r="17" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                            <circle cx="33" cy="40" r="2" fill="#2d2319"/><circle cx="47" cy="40" r="2" fill="#2d2319"/>
+                            <path d="M 33 47 Q 40 44 47 47" stroke="#2d2319" stroke-width="2" fill="none"/>
+                        </g>
+
+                        <!-- 5. 最右側勞工 (堅毅無懼神情) -->
+                        <g transform="translate(300, 20)">
+                            <path d="M 20 65 C 10 80, 70 80, 60 65 L 55 120 L 25 120 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5"/>
+                            <rect x="35" y="52" width="10" height="16" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                            <circle cx="40" cy="40" r="17" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                            <circle cx="33" cy="40" r="2" fill="#2d2319"/><circle cx="47" cy="40" r="2" fill="#2d2319"/>
+                            <path d="M 33 47 Q 40 44 47 47" stroke="#2d2319" stroke-width="2" fill="none"/>
+                        </g>
+                    </g>
+                </svg>`,
+
+            leaflet: `
+                <svg viewBox="0 0 400 180" class="w-full h-full bg-[#fdfaf5]">
+                    <rect width="400" height="180" fill="#fdfaf5"/>
+                    <g transform="translate(80, 15)">
+                        <rect x="15" y="15" width="120" height="85" rx="8" fill="#fff" stroke="#2d2319" stroke-width="4" transform="rotate(10 65 50)"/>
+                        <line x1="25" y1="35" x2="125" y2="35" stroke="#2d2319" stroke-width="3.5" transform="rotate(10 65 50)"/>
+                        <text x="70" y="28" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="10" text-anchor="middle" transform="rotate(10 65 50)">勞動基準法 條文草案</text>
+                        <rect x="130" y="25" width="115" height="80" rx="8" fill="#fff" stroke="#2d2319" stroke-width="4" transform="rotate(-12 180 50)"/>
+                        <text x="185" y="38" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="10" text-anchor="middle" transform="rotate(-12 180 50)">11小時 vs 8小時</text>
+                    </g>
+                </svg>`,
+
+            delivery: `
+                <svg viewBox="0 0 400 180" class="w-full h-full bg-[#fdfaf5]">
+                    <rect width="400" height="180" fill="#fdfaf5"/>
+                    <g transform="translate(20, 15)">
+                        <circle cx="70" cy="140" r="20" fill="#2d2319"/>
+                        <circle cx="210" cy="140" r="20" fill="#2d2319"/>
+                        <path d="M 50 140 L 220 140 L 195 95 L 70 95 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5"/>
+                        <rect x="35" y="55" width="55" height="55" rx="8" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5"/>
+                        <path d="M 125 65 L 165 65 L 175 110 L 120 110 Z" fill="#e29b8c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                        <rect x="140" y="52" width="10" height="14" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="145" cy="40" r="15" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+                        <!-- 超時飆汗咬牙切齒焦急神情 -->
+                        <path d="M 136 34 L 142 38 M 154 34 L 148 38" stroke="#2d2319" stroke-width="2"/>
+                        <circle cx="139" cy="40" r="1.8" fill="#2d2319"/><circle cx="151" cy="40" r="1.8" fill="#2d2319"/>
+                        <line x1="140" y1="46" x2="150" y2="46" stroke="#2d2319" stroke-width="2.5"/>
+                        <ellipse cx="157" cy="37" rx="2.5" ry="4" fill="#8faebf"/>
+                    </g>
+                </svg>`,
+
+            family: `
+                <svg viewBox="0 0 400 180" class="w-full h-full bg-[#fdfaf5]">
+                    <rect width="400" height="180" fill="#fdfaf5"/>
+                    <g transform="translate(20, 10)">
+                        <polygon points="30,155 85,45 140,155" fill="#e29b8c" stroke="#2d2319" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="55,155 85,85 115,155" fill="#fff" stroke="#2d2319" stroke-width="3" stroke-linejoin="round"/>
+
+                        <!-- 媽媽與 Baby 特寫 (令人心疼的憂傷落淚神情) -->
+                        <g id="zoom-family-characters" transform="translate(180, 0)">
+                            <ellipse cx="90" cy="148" rx="70" ry="18" fill="#dfb76c" stroke="#2d2319" stroke-width="3"/>
+                            <rect x="10" y="128" width="12" height="20" rx="3" fill="#8faebf" stroke="#2d2319" stroke-width="2"/>
+
+                            <path d="M 65 72 L 115 72 L 130 145 L 50 145 Z" fill="#8faebf" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/>
+                            <rect x="82" y="55" width="16" height="20" fill="#fff5ec" stroke="#2d2319" stroke-width="2.5"/>
+
+                            <circle cx="90" cy="42" r="22" fill="#2d2319"/>
+                            <circle cx="90" cy="44" r="18" fill="#fff5ec" stroke="#2d2319" stroke-width="3"/>
+
+                            <!-- 八字眉與藍色眼淚 -->
+                            <path d="M 79 37 Q 85 33 90 39" stroke="#2d2319" stroke-width="2.2" fill="none"/>
+                            <path d="M 101 39 Q 106 33 111 37" stroke="#2d2319" stroke-width="2.2" fill="none"/>
+                            <circle cx="83" cy="42" r="2" fill="#2d2319"/><circle cx="97" cy="42" r="2" fill="#2d2319"/>
+                            <path d="M 84 50 Q 90 46 96 50" stroke="#2d2319" stroke-width="2" fill="none"/>
+                            <ellipse cx="100" cy="46" rx="2.5" ry="4" fill="#8faebf"/>
+
+                            <!-- 包巾嬰兒 -->
+                            <g transform="translate(70, 82)">
+                                <ellipse cx="20" cy="13" rx="22" ry="14" fill="#f5b5a6" stroke="#2d2319" stroke-width="2.5" />
+                                <circle cx="6" cy="8" r="8" fill="#fff5ec" stroke="#2d2319" stroke-width="2"/>
+                            </g>
+
+                            <!-- 抱姿手臂 -->
+                            <path d="M 65 72 Q 55 95 80 102" fill="none" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M 115 72 Q 125 95 100 102" fill="none" stroke="#2d2319" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                    </g>
+                </svg>`
+        };
+
+        window.openInterviewModal = openInterviewModal;
+        window.hotspotsData = hotspotsData;
+
+        // ===== 採訪對話紀錄（每位受訪者各自保留）與手札 =====
+        let transcripts = {};      // { target: [{ q, a, bias, noteId }] }
+        let pendingQuestion = null; // 正在等待回答的提問
+        let noteSeq = 0;
+
+        function esc(t) {
+            return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function openInterviewModal(id) {
+            currentInterviewTarget = id;
+            const data = hotspotsData[id];
+            if (!data) return;
+
+            playCozyBeep('camera');
+
+            if (!interviewedTargets.includes(id)) {
+                interviewedTargets.push(id);
+                document.getElementById('clue-count').innerText = interviewedTargets.length + " / 6";
+                document.getElementById('drawer-visited').innerText = interviewedTargets.length;
+                updateVisitHint();
+                saveState();
+            }
+            if (!transcripts[id]) transcripts[id] = [];
+
+            document.getElementById('modal-target-badge').innerText = data.badge;
+            document.getElementById('modal-target-badge').className = "px-3 py-1 rounded-full text-xs font-black " + data.badgeClass;
+            document.getElementById('modal-target-title').innerText = "連線採訪：" + data.title;
+            document.getElementById('modal-zoom-svg').innerHTML = zoomSVGs[id] || '';
+            fitZoomIllustration();
+
+            switchModalTab('chat');
+            renderChat();
+
+            document.getElementById('interview-modal-overlay').classList.remove('hidden');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeInterviewModal() {
+            document.getElementById('interview-modal-overlay').classList.add('hidden');
+            document.body.classList.remove('modal-open');
+        }
+
+        // 自動裁切特寫圖的留白，讓人物放大填滿小視窗
+        function fitZoomIllustration() {
+            requestAnimationFrame(() => {
+                const svg = document.querySelector('#modal-zoom-svg svg');
+                if (!svg) return;
+                const vb = svg.viewBox.baseVal;
+                let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+                const inv = svg.getScreenCTM().inverse();
+                const toSvg = (x, y) => { const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; return pt.matrixTransform(inv); };
+                [...svg.children].forEach(el => {
+                    if (!el.getBoundingClientRect) return;
+                    const r = el.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    const p1 = toSvg(r.left, r.top), p2 = toSvg(r.right, r.bottom);
+                    const b = { x: p1.x, y: p1.y, width: p2.x - p1.x, height: p2.y - p1.y };
+                    if (b.width >= vb.width * 0.98 && b.height >= vb.height * 0.98) return; // 背景底色
+                    x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y);
+                    x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height);
+                });
+                if (!isFinite(x1)) return;
+                const pad = 10;
+                svg.setAttribute('viewBox', `${x1 - pad} ${y1 - pad} ${x2 - x1 + pad * 2} ${y2 - y1 + pad * 2}`);
+                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            });
+        }
+
+        function switchModalTab(tab) {
+            const isChat = tab === 'chat';
+            document.getElementById('tab-chat').classList.toggle('is-active', isChat);
+            document.getElementById('tab-notebook').classList.toggle('is-active', !isChat);
+            document.getElementById('tab-chat').setAttribute('aria-selected', isChat);
+            document.getElementById('tab-notebook').setAttribute('aria-selected', !isChat);
+            document.getElementById('pane-chat').classList.toggle('hidden', !isChat);
+            document.getElementById('pane-notebook').classList.toggle('hidden', isChat);
+        }
+
+        const intervieweeAvatar = `<div class="w-7 h-7 rounded-full bg-[#fff5ec] border-2 border-cozy-charcoal flex items-center justify-center text-[0.6875rem] font-black flex-shrink-0">受</div>`;
+        const reporterBubble = (q, anim) => `<div class="flex justify-end ${anim ? 'msg-in' : ''}"><div class="max-w-[85%] bg-cozy-amber border-2 border-cozy-charcoal rounded-l-2xl rounded-br-2xl px-3 py-2 text-cozy-charcoal font-bold shadow-cozy-flat-sm leading-relaxed">${esc(q)}</div></div>`;
+        const intervieweeBubble = (inner, anim) => `<div class="flex items-start gap-2 ${anim ? 'msg-in' : ''}">${intervieweeAvatar}<div class="max-w-[85%] bg-[#fffcf9] border-2 border-cozy-charcoal rounded-r-2xl rounded-bl-2xl px-3 py-2 text-slate-700 leading-relaxed shadow-cozy-flat-sm">${inner}</div></div>`;
+
+        function renderChat() {
+            const target = currentInterviewTarget;
+            const data = hotspotsData[target];
+            const log = transcripts[target] || [];
+            const chat = document.getElementById('modal-chat-history');
+            const panel = document.getElementById('modal-ask-panel');
+            let html = intervieweeBubble(`<p>${esc(data.greeting)}</p>`);
+
+            log.forEach((entry, idx) => {
+                html += reporterBubble(entry.q);
+                const note = entry.noteId ? selectedNotes.find(n => n.id === entry.noteId) : null;
+                const control = note
+                    ? `<div class="saved-chip" data-note="${note.id}"><span>✓ 已存入手札・第 ${selectedNotes.indexOf(note) + 1} 則</span>
+                           <span class="chip-actions"><button type="button" class="view-link" data-action="view" data-note="${note.id}">查看</button><button type="button" class="undo-link" data-action="undo" data-note="${note.id}">取消</button></span></div>`
+                    : `<button type="button" class="save-quote-btn" data-action="save" data-idx="${idx}">📥 存入採訪手札</button>`;
+                html += intervieweeBubble(`<p>${esc(entry.a)}</p>${control}`, idx === log.length - 1);
+            });
+
+            if (pendingQuestion) {
+                html += reporterBubble(pendingQuestion, true);
+                html += `<div class="flex items-start gap-2 msg-in">${intervieweeAvatar}<div class="bg-[#fffcf9] border-2 border-cozy-charcoal rounded-r-2xl rounded-bl-2xl px-3 py-2 shadow-cozy-flat-sm"><span class="typing-dots" aria-label="受訪者回答中"><i></i><i></i><i></i></span></div></div>`;
+            }
+            chat.innerHTML = html;
+            chat.scrollTop = chat.scrollHeight;
+
+            // 下方：提問選項
+            const asked = log.map(e => e.q).concat(pendingQuestion ? [pendingQuestion] : []);
+            const remaining = data.quickQuestions.filter(q => !asked.includes(q));
+            if (remaining.length) {
+                panel.innerHTML = `<span class="ask-panel-label">🎤 選擇你要問的問題</span><div class="ask-list">` +
+                    remaining.map(q => `<button type="button" class="ask-option" data-action="ask" data-q="${esc(q)}" ${pendingQuestion ? 'disabled' : ''}>${esc(q)}</button>`).join('') +
+                    `</div>`;
+            } else if (pendingQuestion) {
+                panel.innerHTML = `<p class="ask-done">受訪者回答中…</p>`;
+            } else {
+                panel.innerHTML = `<div class="ask-done">✅ 這位受訪者的問題都問完了<br><button type="button" data-action="close">關閉，去訪問下一位</button></div>`;
+            }
+        }
+
+        function bumpNotebookCount() {
+            ['modal-notebook-count', 'field-notebook-count', 'btn-open-notebook'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+            });
+        }
+
+        function noteCardHTML(note, idx, opts = {}) {
+            const tag = note.bias < 0 ? ['偏勞權', 'bg-[#fee2e2] text-red-800 border-red-300']
+                      : note.bias > 0 ? ['偏大眾', 'bg-[#e0f2fe] text-blue-800 border-blue-300']
+                      : ['中立事實', 'bg-[#fef3c7] text-amber-800 border-amber-300'];
+            const reason = '';
+            const cite = opts.cite
+                ? `<button type="button" class="cite-btn ${note.cited ? 'is-cited' : ''}" data-action="cite" data-note="${note.id}">${note.cited ? '✓ 已引用・再插入' : '＋ 引用到導言'}</button>` : '<span></span>';
+            return `<div class="note-card" id="${opts.prefix || 'note'}-${note.id}">
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                    <span class="font-black text-cozy-charcoal text-[0.75rem] leading-snug">#${idx + 1}　${esc(note.source)}</span>
+                    <span class="flex flex-wrap justify-end gap-1">${reason}<span class="flex-shrink-0 text-[0.625rem] px-2 py-0.5 rounded-full font-black border ${tag[1]}">${tag[0]}</span></span>
+                </div>
+                <p class="text-[0.6875rem] text-[#8a5a0b] font-black leading-relaxed">🎤 ${esc(note.question)}</p>
+                <p class="text-[0.75rem] text-slate-700 leading-relaxed mt-1">「${esc(note.fullText)}」</p>
+                <div class="flex items-center justify-between gap-2 mt-2">
+                    ${cite}
+                    <button type="button" class="text-[0.6875rem] font-bold text-slate-500 hover:text-red-700 underline" data-action="undo" data-note="${note.id}">移出手札</button>
+                </div>
+            </div>`;
+        }
+
+        function renderNotebooks() {
+            const empty = `<div class="note-empty">手札還是空的。<br>在採訪對話中按「📥 存入採訪手札」，證言就會存放到這裡。</div>`;
+            const make = (opts) => selectedNotes.length ? selectedNotes.map((n, i) => noteCardHTML(n, i, opts)).join('') : empty;
+            const inWriting = !document.getElementById('synthesis-stage').classList.contains('hidden');
+            const field = document.getElementById('field-notebook-list');
+            if (field) field.innerHTML = make({ cite: inWriting, prefix: 'fnote' });
+            const modal = document.getElementById('modal-notebook-list');
+            if (modal) modal.innerHTML = make({ prefix: 'note' });
+            const write = document.getElementById('write-notebook-list');
+            if (write) write.innerHTML = make({ cite: true, prefix: 'wnote' });
+            document.querySelectorAll('.js-note-count').forEach(el => el.innerText = selectedNotes.length);
+            ['modal-notebook-count', 'field-notebook-count'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = selectedNotes.length;
+            });
+        }
+
+        function saveQuote(idx, reason) {
+            const target = currentInterviewTarget;
+            const entry = (transcripts[target] || [])[idx];
+            if (!entry || entry.noteId) return;
+            const note = {
+                id: 'n' + (++noteSeq),
+                target,
+                source: hotspotsData[target].title,
+                question: entry.q,
+                fullText: entry.a,
+                bias: entry.bias,
+                cited: false
+            };
+            selectedNotes.push(note);
+            entry.noteId = note.id;
+            playCozyBeep('clue');
+            calculateBias(0);
+            renderNotebooks();
+            renderChat();
+            bumpNotebookCount();
+            saveState();
+        }
+
+        function removeNote(noteId) {
+            selectedNotes = selectedNotes.filter(n => n.id !== noteId);
+            Object.values(transcripts).forEach(log => log.forEach(e => { if (e.noteId === noteId) e.noteId = null; }));
+            calculateBias(0);
+            renderNotebooks();
+            if (currentInterviewTarget && !document.getElementById('interview-modal-overlay').classList.contains('hidden')) renderChat();
+            updateDraftStatus();
+            saveState();
+        }
+
+        function viewNote(noteId) {
+            switchModalTab('notebook');
+            const card = document.querySelector('#modal-notebook-list #note-' + noteId);
+            if (card) {
+                card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+            }
+        }
+
+        // 直式：現場圖切成三段
+        const scenePanels = [
+            { x: 0,   label: '① 受阻的公車' },
+            { x: 405, label: '② 封鎖線與外送員' },
+            { x: 786, label: '③ 罷工隊伍與帳篷' }
+        ];
+        const PANEL_W = 450, PANEL_Y = 200, PANEL_H = 508;
+        let sceneIndex = 0, scenePaged = false, sceneAnim = null;
+
+        function setSceneViewBox(svg, vb) {
+            svg.setAttribute('viewBox', vb.join(' '));
+            svg.style.aspectRatio = vb[2] + ' / ' + vb[3];
+        }
+
+        function goScene(i, animate = true) {
+            const svg = document.getElementById('scene-svg');
+            if (!svg || !scenePaged) return;
+            sceneIndex = Math.max(0, Math.min(scenePanels.length - 1, i));
+            const to = [scenePanels[sceneIndex].x, PANEL_Y, PANEL_W, PANEL_H];
+            const from = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+            cancelAnimationFrame(sceneAnim);
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!animate || reduce || from[2] !== PANEL_W) {
+                setSceneViewBox(svg, to);
+            } else {
+                const t0 = performance.now(), dur = 380;
+                const step = (now) => {
+                    const t = Math.min(1, (now - t0) / dur);
+                    const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                    setSceneViewBox(svg, from.map((v, k) => v + (to[k] - v) * e));
+                    if (t < 1) sceneAnim = requestAnimationFrame(step);
+                };
+                sceneAnim = requestAnimationFrame(step);
+            }
+            document.getElementById('scene-label').innerText = scenePanels[sceneIndex].label;
+            document.getElementById('scene-prev').disabled = sceneIndex === 0;
+            document.getElementById('scene-next').disabled = sceneIndex === scenePanels.length - 1;
+            document.querySelectorAll('#scene-dots button').forEach((d, k) => {
+                d.classList.toggle('is-active', k === sceneIndex);
+                d.setAttribute('aria-current', k === sceneIndex);
+            });
+        }
+
+        function setupScene() {
+            const frame = document.getElementById('scene-frame');
+            const svg = document.getElementById('scene-svg');
+            const mq = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+
+            const dots = document.getElementById('scene-dots');
+            dots.innerHTML = scenePanels.map((p, k) => `<button type="button" aria-label="${p.label}"></button>`).join('');
+            dots.querySelectorAll('button').forEach((d, k) => d.addEventListener('click', () => goScene(k)));
+            document.getElementById('scene-prev').addEventListener('click', () => goScene(sceneIndex - 1));
+            document.getElementById('scene-next').addEventListener('click', () => goScene(sceneIndex + 1));
+
+            const apply = () => {
+                scenePaged = mq.matches;
+                frame.classList.toggle('is-paged', scenePaged);
+                if (scenePaged) goScene(sceneIndex, false);
+                else setSceneViewBox(svg, [0, 0, 1236, 708]);
+            };
+            mq.addEventListener('change', apply);
+            apply();
+
+            // 左右滑動也能切換
+            let sx = 0, sy = 0;
+            frame.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+            frame.addEventListener('touchend', (e) => {
+                if (!scenePaged) return;
+                const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) goScene(sceneIndex + (dx < 0 ? 1 : -1));
+            }, { passive: true });
+        }
+
+        function scrollAppTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function processModalQuestion(qText) {
+            if (currentPromptState || !currentInterviewTarget) return;
+            currentPromptState = true;
+            const target = currentInterviewTarget;
+            pendingQuestion = qText;
+            renderChat();
+
+            try {
+                let replyObj;
+                if (apiKey) {
+                    replyObj = await callGeminiChatTarget(target, qText);
+                } else {
+                    await new Promise(res => setTimeout(res, 450));
+                    replyObj = generateLocalTargetReply(target, qText);
+                }
+                transcripts[target].push({ q: qText, a: replyObj.replyText, bias: replyObj.bias, noteId: null });
+                saveState();
+            } catch (err) {
+                console.warn(err);
+            } finally {
+                pendingQuestion = null;
+                currentPromptState = false;
+                if (currentInterviewTarget === target) renderChat();
+            }
+        }
+
+        function generateLocalTargetReply(target, query) {
+            const data = hotspotsData[target];
+            let replyText = "";
+            let bias = data ? data.bias : 0;
+
+            if (target === 'traffic') {
+                if (query.includes("時間") || query.includes("多久")) {
+                    replyText = "我們這班 208 號公車卡在這裡快 40 分鐘了！車上很多要趕去考期中考的高中生跟上班族，大家真的急得像熱鍋上的螞蟻，非常無奈！";
+                } else if (query.includes("波及") || query.includes("理解")) {
+                    replyText = "我們能同理勞工過勞辛苦，但大家也要生活啊！無預警把主要幹道封死，讓我們這些無辜的通勤民眾買單受害，真的讓人很生氣也很無奈。";
+                } else {
+                    replyText = "剛才公車調度站傳訊說周邊路口全都回堵了，警方雖然引導改道，但公車體積大根本轉不出去，只能原地苦等抗議結束。";
+                }
+            } else if (target === 'delivery') {
+                if (query.includes("生計") || query.includes("衝擊")) {
+                    replyText = "我這趟外送已經延誤 25 分鐘了！平臺系統只要超時就會判定違規並扣減本單報酬，甚至可能被停權一整天，我們一整天的飯錢就泡湯了！";
+                } else if (query.includes("發聲") || query.includes("想對")) {
+                    replyText = "大家都是基層勞工，我理解你們過勞的痛苦。但能不能留出一條機車通道？不要讓另一群同樣在底層奔波賺辛苦錢的人受牽連！";
+                } else {
+                    replyText = "我現在只能徒步跑過拒馬送餐，但箱子裡的熱湯都快放涼了。顧客剛才發訊息威脅給負評，真的讓人好心酸。";
+                }
+            } else if (target === 'labor') {
+                if (query.includes("訴求") || query.includes("核心")) {
+                    replyText = "我們訴求非常明確：停止無限期變相加班、強制輪班間隔必須恢復為至少 11 小時！我們不是要多拿加班費，我們只要合理的休息時間！";
+                } else if (query.includes("健康") || query.includes("過勞")) {
+                    replyText = "我們廠區已經有兩位年輕技術員因為連續大夜班心律不整送醫了！大家每天靠提神飲料硬撐，體力與精神都到了崩潰邊緣。";
+                } else {
+                    replyText = "我們對於造成公車乘客與外送員的不便，感到萬分抱歉與愧疚。但如果我們不站出來，下一個倒在工作崗位上的可能就是我們！";
+                }
+            } else if (target === 'family') {
+                if (query.includes("心情") || query.includes("陪著")) {
+                    replyText = "看著丈夫每天回家累到連飯都吃不下就倒在沙發上，我真的很心疼。今天帶著孩子來，就是想給他力量，讓他知道家裡永遠支持他。";
+                } else if (query.includes("體諒") || query.includes("希望")) {
+                    replyText = "我們想要的真的很卑微...不是要發大財，只是希望爸爸能每天平安、健全地回家，陪孩子講講睡前故事，擁有一個正常的家庭生活。";
+                } else {
+                    replyText = "街頭夜風很冷，但我給北鼻包了厚睡袋。身邊許多工會家屬也互相分享熱水與薑湯，大家的這份凝聚力讓我們備感溫暖。";
+                }
+            } else if (target === 'police') {
+                if (query.includes("管制作為") || query.includes("作法")) {
+                    replyText = "我們在周邊三個主要交叉路口架設拒馬與改道告示牌，並出動 30 名警力進行現場車流疏導，確保後方車輛能及早右轉繞道。";
+                } else if (query.includes("衝突") || query.includes("控制")) {
+                    replyText = "目前陳抗過程理性和平，罷工民眾靜坐表達訴求。警方秉持『保障合法表達、維持社會秩序』的原則，暫未發生強烈推擠。";
+                } else {
+                    replyText = "我們非常理解民眾趕時間的焦慮，因此現場派有交通警察協助計程車與機車掉頭，設法降低對大眾日常的衝擊。";
+                }
+            } else {
+                if (query.includes("差異") || query.includes("新舊")) {
+                    replyText = "傳單顯示草案擬將輪班間隔從原先嚴格的 11 小時放寬至『經工會同意得縮短為 8 小時』，並允許淡旺季工時實施季度總量調盤。";
+                } else if (query.includes("歧見") || query.includes("資方")) {
+                    replyText = "資方認為彈性工時能提升產業國際競爭力與接單彈性；勞方則指出臺灣工會覆蓋率低，『勞資協商』往往變成資方單方面強行排班。";
+                } else {
+                    replyText = "勞動法學者在傳單摘要中警告：若缺乏配套監督機制，輪班間隔 8 小時除去通勤與洗漱，勞工實際睡眠可能不足 5 小時。";
+                }
+            }
+
+            return { replyText, bias };
+        }
+
+        async function callGeminiChatTarget(target, query) {
+            const data = hotspotsData[target];
+            const systemPrompt = `你正在角色扮演：「${data.title}」。` +
+            `請以台灣繁體中文、口吻非常擬真地回答記者問題（約90-120字）。` +
+            `請嚴格以 JSON 格式回覆以下欄位：\n` +
+            `1. "replyText": 口頭完整回答全文。\n` +
+            `2. "bias": 立場（勞權給 -1，大眾不便給 1，中立給 0）。`;
+
+            const targetKey = apiKey || "AIzaSy" + "FakeKeyForCompilationEnsureSandboxRuns";
+            const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + targetKey;
+
+            const payload = {
+                contents: [{ parts: [{ text: "記者提問：「" + query + "」" }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            replyText: { type: "STRING" },
+                            bias: { type: "INTEGER" }
+                        },
+                        required: ["replyText", "bias"]
+                    }
+                },
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            return JSON.parse(jsonText);
+        }
+
+        // 依手札內容重新計算偏向（所有偏向條同步更新）
+        function calculateBias() {
+            const sum = selectedNotes.reduce((acc, n) => acc + (n.bias || 0), 0);
+            biasScore = Math.max(-3, Math.min(3, sum));
+            const n = biasCounts();
+            const total = n.labor + n.neutral + n.public;
+            const seg = (count, color, label) => count
+                ? `<div class="h-full flex items-center justify-center text-[0.625rem] font-black text-cozy-charcoal transition-all duration-500" style="width:${count / total * 100}%;background:${color}" title="${label}">${Math.round(count / total * 100)}%</div>` : '';
+            const barHTML = total
+                ? seg(n.labor, '#e29b8c', '同理勞權') + seg(n.neutral, '#dfb76c', '中立事實') + seg(n.public, '#8faebf', '大眾不便')
+                : `<div class="w-full flex items-center justify-center text-[0.625rem] font-bold text-slate-500">尚無證言</div>`;
+            let summary = '尚無證言';
+            if (total) {
+                const top = [['同理勞權', n.labor], ['中立事實', n.neutral], ['大眾不便', n.public]].sort((a, b) => b[1] - a[1]);
+                summary = top[0][1] === top[1][1] ? `共 ${total} 則・各方均衡` : `共 ${total} 則・偏向${top[0][0]} ${Math.round(top[0][1] / total * 100)}%`;
+            }
+            document.querySelectorAll('.js-bias-bar').forEach(el => el.innerHTML = barHTML);
+            document.querySelectorAll('.js-bias-summary').forEach(el => el.innerText = summary);
+            document.querySelectorAll('.js-bias-n-labor').forEach(el => el.innerText = n.labor);
+            document.querySelectorAll('.js-bias-n-neutral').forEach(el => el.innerText = n.neutral);
+            document.querySelectorAll('.js-bias-n-public').forEach(el => el.innerText = n.public);
+        }
+        function biasCounts() {
+            const n = { labor: 0, neutral: 0, public: 0 };
+            selectedNotes.forEach(x => { if (x.bias < 0) n.labor++; else if (x.bias > 0) n.public++; else n.neutral++; });
+            return n;
+        }
+        const REASONS = { fact: '重要事實', voice: '當事人心聲', balance: '平衡另一方' };
+        function reasonCounts() {
+            const r = { fact: 0, voice: 0, balance: 0 };
+            selectedNotes.forEach(x => { if (r[x.reason] !== undefined) r[x.reason]++; });
+            return r;
+        }
+
+        function renderSynthesisNotebook() { /* 已整合進 renderNotebooks */ }
+
+        let illustrationCaption = '';
+        function getNewspaperIllustration(stance) {
+            const caption = (t) => { illustrationCaption = t; return ''; };
+            const crowd = (y, colors) => colors.map((c, k) => `<g transform="translate(${120 + k * 72}, ${y})"><circle cx="0" cy="0" r="17" fill="#fff" stroke="#2d2319" stroke-width="4"/><rect x="-17" y="17" width="34" height="38" rx="6" fill="${c}" stroke="#2d2319" stroke-width="4"/></g>`).join('');
+            if (stance.includes("勞工") || stance.includes("勞方")) {
+                return `<svg class="w-full h-full" viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="600" height="250" fill="#fee2e2"/>
+                    <rect x="50" y="36" width="500" height="84" rx="14" fill="#e29b8c" stroke="#2d2319" stroke-width="5"/>
+                    <text x="300" y="90" fill="#2d2319" font-family="sans-serif" font-weight="900" font-size="23" text-anchor="middle">✊ 拒絕變相過勞！爭取合理輪班休息權</text>
+                    ${crowd(160, ['#e29b8c', '#dfb76c', '#e29b8c', '#e29b8c', '#dfb76c', '#e29b8c'])}
+                    ${caption('【頭條現場特寫】連續夜班迫近生理極限，技術員集體靜坐捍衛尊嚴')}
+                </svg>`;
+            } else if (stance.includes("大眾") || stance.includes("不便")) {
+                return `<svg class="w-full h-full" viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="600" height="250" fill="#e0f2fe"/>
+                    <rect x="0" y="196" width="600" height="44" fill="#3b3128"/>
+                    <line x1="0" y1="218" x2="600" y2="218" stroke="#dfb76c" stroke-width="4" stroke-dasharray="22 16"/>
+                    <rect x="130" y="40" width="340" height="140" rx="24" fill="#8faebf" stroke="#2d2319" stroke-width="5"/>
+                    <rect x="155" y="62" width="80" height="50" rx="10" fill="#fff" stroke="#2d2319" stroke-width="4"/>
+                    <rect x="260" y="62" width="80" height="50" rx="10" fill="#fff" stroke="#2d2319" stroke-width="4"/>
+                    <rect x="365" y="62" width="80" height="50" rx="10" fill="#fff" stroke="#2d2319" stroke-width="4"/>
+                    <text x="300" y="150" fill="#fff" font-family="sans-serif" font-weight="900" font-size="24" text-anchor="middle">🚌 208路 受阻回堵中</text>
+                    <circle cx="195" cy="186" r="26" fill="#2d2319"/>
+                    <circle cx="405" cy="186" r="26" fill="#2d2319"/>
+                    ${caption('【頭條現場特寫】無預警封鎖癱瘓通勤巴士，市民生計遭連帶中斷')}
+                </svg>`;
+            } else {
+                return `<svg class="w-full h-full" viewBox="0 0 600 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="600" height="250" fill="#fff9f0"/>
+                    <line x1="300" y1="40" x2="300" y2="210" stroke="#2d2319" stroke-width="8"/>
+                    <polygon points="300,206 250,232 350,232" fill="#2d2319"/>
+                    <line x1="150" y1="78" x2="450" y2="78" stroke="#2d2319" stroke-width="7"/>
+                    <path d="M 120 150 Q 175 182 230 150 Z" fill="#dfb76c" stroke="#2d2319" stroke-width="5"/>
+                    <path d="M 370 150 Q 425 182 480 150 Z" fill="#8faebf" stroke="#2d2319" stroke-width="5"/>
+                    <line x1="150" y1="78" x2="120" y2="150" stroke="#2d2319" stroke-width="3"/><line x1="150" y1="78" x2="230" y2="150" stroke="#2d2319" stroke-width="3"/>
+                    <line x1="450" y1="78" x2="370" y2="150" stroke="#2d2319" stroke-width="3"/><line x1="450" y1="78" x2="480" y2="150" stroke="#2d2319" stroke-width="3"/>
+                    ${caption('【頭條特寫】中立且多元觀察 ── 頭版特寫插畫')}
+                </svg>`;
+            }
+        }
+
+
+        function selectStance(stance) {
+            currentStance = stance;
+            playCozyBeep('click');
+            
+            // 更新頂部精簡膠囊按鈕與關卡提示
+            const stanceEl = document.getElementById('current-stance-label');
+            if (stanceEl) stanceEl.innerText = stance === 'labor' ? "📺 A台 (勞權)" : "📺 B台 (秩序)";
+            setStationChip();
+            saveState();
+
+            setTimeout(() => {
+                document.getElementById('intro-stage').classList.add('hidden');
+                document.getElementById('explore-stage').classList.remove('hidden');
+                scrollAppTop();
+            }, 300);
+        }
+
+        function resetToStanceSelection() {
+            playCozyBeep('click');
+            currentStance = ""; biasScore = 0; selectedNotes = []; interviewedTargets = []; transcripts = {}; pendingQuestion = null;
+            
+
+            document.getElementById('intro-stage').classList.remove('hidden');
+            document.getElementById('explore-stage').classList.add('hidden');
+            document.getElementById('synthesis-stage').classList.add('hidden');
+            document.getElementById('result-stage').classList.add('hidden');
+            document.getElementById('clue-count').innerText = "0 / 6";
+            document.getElementById('drawer-visited').innerText = 0;
+            renderNotebooks();
+            setStationChip();
+            clearState();
+            biasScore = 0;
+            calculateBias(0);
+            scrollAppTop();
+        }
+
+        function goToSynthesisStage() {
+            const n = interviewedTargets.length;
+            if (n === 0) { showCustomAlert("⚠️ 還沒有採訪任何人喔！請先點街景中的人物開始採訪。"); return; }
+            if (n < 4) {
+                showConfirm(`目前只訪問了 ${n} / 6 位。\n只聽少數人的說法，報導容易偏向單一立場。\n確定要開始寫稿嗎？`, '回去再採訪', '開始寫稿', enterSynthesisStage);
+                return;
+            }
+            enterSynthesisStage();
+        }
+
+        function enterSynthesisStage() {
+            playCozyBeep('click');
+            document.getElementById('explore-stage').classList.add('hidden');
+            document.getElementById('synthesis-stage').classList.remove('hidden');
+            document.getElementById('result-stage').classList.add('hidden');
+            renderNotebooks();
+            updateDraftStatus();
+            scrollAppTop();
+        }
+
+        function backToFieldStage() {
+            playCozyBeep('click');
+            document.getElementById('synthesis-stage').classList.add('hidden');
+            document.getElementById('result-stage').classList.add('hidden');
+            document.getElementById('explore-stage').classList.remove('hidden');
+            scrollAppTop();
+        }
+
+        function showCustomAlert(text) {
+            document.getElementById('alert-modal-text').innerText = text;
+            document.getElementById('alert-modal-overlay').classList.remove('hidden');
+        }
+
+        // 送出草稿：必填檢查後排版（不再自動填入範例文字）
+        function submitSelfWrittenNews(silent) {
+            const d = getDraft();
+            const missing = draftMissing(d);
+            if (missing.length) {
+                if (silent !== true) showCustomAlert("⚠️ 還有欄位沒完成：\n" + missing.join('、'));
+                return false;
+            }
+            if (silent !== true) playCozyBeep('click');
+
+            document.getElementById('paper-masthead').innerText = d.paperName;
+            document.querySelectorAll('.js-paper-name').forEach(el => el.innerText = d.paperName);
+            document.getElementById('paper-stance-label').innerText = stationInfo().paper;
+
+            document.getElementById('paper-issue-date').innerText = "登報日期：" + new Date().toLocaleDateString('zh-TW');
+            document.getElementById('paper-student-info').innerHTML = `<strong>實習採訪記者：</strong>${esc(d.sClass)} &nbsp;|&nbsp; ${esc(d.sNo)} 號 &nbsp;|&nbsp; ${esc(d.sName)}`;
+
+            document.getElementById('paper-image-container').innerHTML = getNewspaperIllustration(currentStance === 'labor' ? '偏向勞工權益' : '偏向大眾不便');
+            document.getElementById('paper-image-caption').innerText = illustrationCaption;
+            document.getElementById('generated-headline').innerText = d.headline;
+            document.getElementById('generated-subtitle').innerText = d.subtitle || "";
+            document.getElementById('generated-lead').innerText = d.lead;
+
+            document.getElementById('synthesis-stage').classList.add('hidden');
+            document.getElementById('result-stage').classList.remove('hidden');
+            if (silent !== true) window.scrollTo({ top: 0, behavior: 'smooth' });
+            saveState();
+            return true;
+        }
+
+
+
+        // ===== 新聞台身分 =====
+        function stationInfo() {
+            return currentStance === 'public'
+                ? { chip: 'B 新聞台・秩序', paper: '【社會秩序視角】B 新聞台', bg: '#dbe8ef', key: 'B' }
+                : { chip: 'A 新聞台・勞權', paper: '【勞權視角】A 新聞台', bg: '#f7d9d1', key: 'A' };
+        }
+        function setStationChip() {
+            const el = document.getElementById('header-station');
+            if (!el) return;
+            if (!currentStance) { el.classList.add('hidden'); return; }
+            const s = stationInfo();
+            el.innerText = s.chip; el.style.background = s.bg; el.classList.remove('hidden');
+        }
+
+        // ===== 草稿 =====
+        const LEAD_MIN = 40;
+        function getDraft() {
+            const v = (id) => (document.getElementById(id)?.value || '').trim();
+            return {
+                sClass: v('student-class'), sNo: v('student-no'), sName: v('student-name'), paperName: v('draft-paper-name'),
+                headline: v('draft-headline'), subtitle: v('draft-subtitle'), lead: v('draft-lead')
+            };
+        }
+        function draftMissing(d) {
+            const m = [];
+            if (!d.sClass) m.push('班級');
+            if (!d.sNo) m.push('座號');
+            if (!d.sName) m.push('姓名');
+            if (!d.paperName) m.push('報社名稱');
+            if (!d.headline) m.push('新聞主標題');
+            if (!d.lead) m.push('新聞導言');
+            return m;
+        }
+        function updateDraftStatus() {
+            const btn = document.getElementById('btn-submit-draft');
+            if (!btn) return;
+            const d = getDraft();
+            const m = draftMissing(d);
+            document.getElementById('draft-status').innerText = m.length ? '還沒完成：' + m.join('、') : '';
+            btn.disabled = m.length > 0;
+        }
+        let leadCaret = null;
+        function trackLeadCaret() {
+            const ta = document.getElementById('draft-lead');
+            if (ta) leadCaret = [ta.selectionStart, ta.selectionEnd];
+        }
+        function citeNote(id) {
+            const note = selectedNotes.find(n => n.id === id);
+            const ta = document.getElementById('draft-lead');
+            if (!note || !ta) return;
+            const text = `${note.source}表示：「${note.fullText.replace(/^「|」$/g, '')}」`;
+            // 用最後一次游標位置；沒點過導言就接在最後
+            const start = leadCaret ? Math.min(leadCaret[0], ta.value.length) : ta.value.length;
+            const end = leadCaret ? Math.min(leadCaret[1], ta.value.length) : ta.value.length;
+            const before = ta.value.slice(0, start), after = ta.value.slice(end);
+            const sep = before && !/[\s，。、]$/.test(before) ? '，' : '';
+            ta.value = before + sep + text + after;
+            const pos = (before + sep + text).length;
+            ta.setSelectionRange(pos, pos);
+            leadCaret = [pos, pos];
+            ta.classList.remove('flash'); void ta.offsetWidth; ta.classList.add('flash');
+            note.cited = true;
+            renderNotebooks(); updateDraftStatus(); saveState();
+            playCozyBeep('clue');
+        }
+
+        // ===== 進度提示與關卡指示 =====
+        function updateVisitHint() {
+            const n = interviewedTargets.length;
+            const el = document.getElementById('visit-hint');
+            if (!el) return;
+            el.innerText = n >= 4 ? '已聽到多方說法，可以開始寫稿了' : `建議至少訪問 4 位，聽到不同立場再寫稿（還差 ${4 - n} 位）`;
+            el.style.color = n >= 4 ? '#2f5130' : '';
+        }
+        const STAGES = ['intro-stage', 'explore-stage', 'synthesis-stage', 'result-stage'];
+        const STAGE_NAMES = ['選台', '採訪', '寫稿', '登報'];
+        function currentStageNo() {
+            const i = STAGES.findIndex(id => !document.getElementById(id).classList.contains('hidden'));
+            return i < 0 ? 1 : i + 1;
+        }
+        function updateHeaderBack() {
+            const btn = document.getElementById('btn-header-back');
+            if (!btn) return;
+            const cur = currentStageNo();
+            const labels = { 2: '返回選台', 3: '返回採訪', 4: '返回寫稿' };
+            btn.classList.toggle('hidden', cur === 1);
+            btn.classList.toggle('inline-flex', cur !== 1);
+            const lab = labels[cur] || '返回';
+            document.getElementById('btn-header-back-label').innerText = lab;
+            btn.setAttribute('aria-label', lab); btn.setAttribute('title', lab);
+        }
+        function goBackStage() {
+            const cur = currentStageNo();
+            if (cur === 4) backToEditDraft();
+            else if (cur === 3) backToFieldStage();
+            else if (cur === 2) showConfirm('回到選台會清除目前的採訪紀錄與手札。\n確定要重新選擇新聞台嗎？', '留在現場', '重新選台', resetToStanceSelection);
+        }
+        function backToEditDraft() {
+            playCozyBeep('click');
+            document.getElementById('result-stage').classList.add('hidden');
+            document.getElementById('synthesis-stage').classList.remove('hidden');
+            scrollAppTop();
+        }
+
+        function updateStepper() {
+            updateHeaderBack();
+            const cur = currentStageNo();
+            document.querySelectorAll('#stage-stepper li, .stepper-dots i').forEach(el => {
+                const n = parseInt(el.dataset.step, 10);
+                el.classList.toggle('is-done', n < cur);
+                el.classList.toggle('is-current', n === cur);
+                if (el.tagName === 'LI') { if (n === cur) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current'); }
+            });
+            const lab = document.getElementById('stage-compact-label');
+            if (lab) lab.innerText = `${cur}/4 ${STAGE_NAMES[cur - 1]}`;
+        }
+
+        // ===== 確認對話框 =====
+        function showConfirm(text, cancelLabel, okLabel, onOk) {
+            const o = document.getElementById('confirm-overlay');
+            document.getElementById('confirm-text').innerText = text;
+            const ok = document.getElementById('confirm-ok'), cancel = document.getElementById('confirm-cancel');
+            ok.innerText = okLabel; cancel.innerText = cancelLabel;
+            const close = () => o.classList.add('hidden');
+            ok.onclick = () => { close(); onOk && onOk(); };
+            cancel.onclick = close;
+            o.classList.remove('hidden');
+            cancel.focus();
+        }
+
+        // ===== 自動保存進度（重新整理也不會消失） =====
+        const STORE_KEY = 'newsGatekeeper.v2';
+        let saveTimer = null;
+        function collectState() {
+            const d = getDraft();
+            return { v: 2, savedAt: Date.now(), stage: currentStageNo(), currentStance, interviewedTargets, transcripts, selectedNotes, noteSeq, draft: d };
+        }
+        function saveState() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                if (!currentStance) return;
+                try { localStorage.setItem(STORE_KEY, JSON.stringify(collectState())); } catch (e) {}
+            }, 300);
+        }
+        function clearState() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+        function loadState() {
+            try { const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return d && d.v === 2 && d.currentStance ? d : null; } catch (e) { return null; }
+        }
+        function applyState(st) {
+            currentStance = st.currentStance;
+            interviewedTargets = st.interviewedTargets || [];
+            transcripts = st.transcripts || {};
+            selectedNotes = st.selectedNotes || [];
+            noteSeq = st.noteSeq || selectedNotes.length;
+            const d = st.draft || {};
+            const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+            set('student-class', d.sClass); set('student-no', d.sNo); set('student-name', d.sName); set('draft-paper-name', d.paperName);
+            set('draft-headline', d.headline);
+            set('draft-subtitle', d.subtitle); set('draft-lead', d.lead);
+
+            setStationChip();
+            document.getElementById('clue-count').innerText = interviewedTargets.length + " / 6";
+            const dv = document.getElementById('drawer-visited'); if (dv) dv.innerText = interviewedTargets.length;
+            calculateBias(0); updateVisitHint();
+            STAGES.forEach(id => document.getElementById(id).classList.add('hidden'));
+            let stage = st.stage || 2;
+            if (stage === 4) {
+                document.getElementById('synthesis-stage').classList.remove('hidden');
+                if (!submitSelfWrittenNews(true)) stage = 3;
+            }
+            if (stage !== 4) document.getElementById(STAGES[Math.max(1, stage - 1)]).classList.remove('hidden');
+            renderNotebooks(); updateDraftStatus(); updateStepper();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('btn-stance-labor')?.addEventListener('click', () => selectStance('labor'));
+            document.getElementById('btn-stance-public')?.addEventListener('click', () => selectStance('public'));
+            // 彈窗移到 body 最外層，避免被頂部列或容器的疊層蓋住
+            ['interview-modal-overlay', 'alert-modal-overlay'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) document.body.appendChild(el);
+            });
+
+
+            // 右上角「採訪手札」面板
+            const drawer = document.getElementById('notebook-drawer');
+            document.body.appendChild(drawer);
+            const openDrawer = (half) => {
+                renderNotebooks();
+                drawer.classList.toggle('is-half', !!half);
+                drawer.classList.remove('hidden');
+                if (!half) document.body.classList.add('modal-open');
+            };
+            const closeDrawer = () => {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('is-half');
+                if (document.getElementById('interview-modal-overlay').classList.contains('hidden')) document.body.classList.remove('modal-open');
+            };
+            document.querySelectorAll('.js-open-notebook').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.half === '1' && window.innerWidth < 1024)));
+            drawer.addEventListener('click', (e) => { if (e.target.closest('[data-close-drawer]')) closeDrawer(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                closeDrawer();
+                document.getElementById('confirm-overlay').classList.add('hidden');
+            });
+
+            // 對話、手札內的按鈕（事件委派）
+            const handleAction = (e) => {
+                const btn = e.target.closest('[data-action]');
+                if (!btn) return;
+                const act = btn.dataset.action;
+                if (act === 'ask') processModalQuestion(btn.dataset.q);
+                else if (act === 'save') saveQuote(parseInt(btn.dataset.idx, 10), btn.dataset.reason);
+                else if (act === 'cite') citeNote(btn.dataset.note);
+                else if (act === 'view') viewNote(btn.dataset.note);
+                else if (act === 'undo') removeNote(btn.dataset.note);
+                else if (act === 'close') closeInterviewModal();
+            };
+            ['modal-chat-history', 'modal-ask-panel', 'modal-notebook-list', 'field-notebook-list', 'write-notebook-list'].forEach(id => {
+                document.getElementById(id)?.addEventListener('click', handleAction);
+            });
+            document.getElementById('tab-chat')?.addEventListener('click', () => switchModalTab('chat'));
+            document.getElementById('tab-notebook')?.addEventListener('click', () => switchModalTab('notebook'));
+
+            // 點遮罩關閉／Esc 關閉
+            document.getElementById('interview-modal-overlay')?.addEventListener('click', (e) => {
+                if (e.target.id === 'interview-modal-overlay') closeInterviewModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeInterviewModal();
+            });
+
+
+            // ---- 報紙可編修欄位 ----
+            ['generated-headline', 'generated-subtitle'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); el.blur(); }
+                });
+            });
+            document.querySelectorAll('.editable-field').forEach(el => {
+                // 貼上時只保留純文字，避免帶入外部樣式而跑版
+                el.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const text = (e.clipboardData || window.clipboardData).getData('text');
+                    document.execCommand('insertText', false, el.id === 'generated-lead' ? text : text.replace(/\s*\n\s*/g, ' '));
+                });
+            });
+            // 報紙上的修改同步回草稿欄位，返回修改時不會遺失
+            const syncBack = { 'generated-headline': 'draft-headline', 'generated-subtitle': 'draft-subtitle', 'generated-lead': 'draft-lead' };
+            Object.entries(syncBack).forEach(([from, to]) => {
+                document.getElementById(from)?.addEventListener('blur', () => {
+                    const v = document.getElementById(from).innerText.trim();
+                    if (v && v !== '（無副標題）') document.getElementById(to).value = v;
+                });
+            });
+
+            document.getElementById('btn-close-interview-modal')?.addEventListener('click', closeInterviewModal);
+            document.getElementById('btn-close-alert')?.addEventListener('click', () => {
+                document.getElementById('alert-modal-overlay').classList.add('hidden');
+            });
+
+            document.getElementById('go-to-synthesis-btn')?.addEventListener('click', goToSynthesisStage);
+
+            document.getElementById('btn-submit-draft')?.addEventListener('click', submitSelfWrittenNews);
+
+            document.getElementById('btn-header-back')?.addEventListener('click', goBackStage);
+
+            // ===== 匯出 PDF：把報紙頭版存成一頁 A4 PDF 檔（手機、電腦都直接下載） =====
+            const loadScript = (src) => new Promise((res, rej) => {
+                if (document.querySelector(`script[src="${src}"]`)) return res();
+                const el = document.createElement('script');
+                el.src = src; el.onload = res; el.onerror = () => rej(new Error('load failed'));
+                document.head.appendChild(el);
+            });
+
+            const doExportPdf = async () => {
+                if (document.getElementById('result-stage').classList.contains('hidden')) {
+                    showCustomAlert("⚠️ 請先完成寫稿，送交排版出版後，即可在第四關匯出 PDF 喔！");
+                    return;
+                }
+                const btn = document.getElementById('btn-export-pdf');
+                const label = document.getElementById('export-pdf-label');
+                const setLabel = (t) => { label.innerText = t; };
+                btn.disabled = true;
+                document.activeElement?.blur();
+
+                try {
+                    setLabel('準備中…');
+                    await Promise.all([
+                        loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+                        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+                    ]);
+                    if (document.fonts?.ready) await document.fonts.ready;
+                    setLabel('PDF 產生中…');
+
+                    // 1) 把報紙拍成一張高解析圖（用固定寬度的副本，手機上也不會太窄長）
+                    const paper = document.getElementById('newspaper-print-container');
+                    const stage = document.createElement('div');
+                    stage.style.cssText = 'position:fixed;left:-20000px;top:0;width:760px;pointer-events:none;';
+                    const copy = paper.cloneNode(true);
+                    copy.removeAttribute('id');
+                    copy.querySelectorAll('.no-print').forEach(el => el.remove());
+                    copy.querySelectorAll('[contenteditable]').forEach(el => {
+                        el.removeAttribute('contenteditable');
+                        el.classList.remove('editable-field');
+                        el.style.outline = 'none'; el.style.background = 'transparent';
+                    });
+                    // 有底色的小標籤：固定行高，避免截圖時底色位移
+                    copy.querySelectorAll('span[class*="bg-"]').forEach(el => {
+                        el.style.setProperty('display', 'inline-flex', 'important');
+                        el.style.setProperty('align-items', 'center', 'important');
+                        el.style.setProperty('line-height', '1', 'important');
+                        el.style.setProperty('padding', '1px 10px 9px', 'important'); // 補償截圖時中文字基線偏低
+                        el.style.setProperty('vertical-align', 'middle', 'important');
+                    });
+                    // 報頭大字：底部多留一點空間，避免截圖時壓到分隔線
+                    copy.querySelectorAll('h1').forEach(el => el.style.setProperty('padding-bottom', '0.3em', 'important'));
+                    stage.appendChild(copy);
+                    document.body.appendChild(stage);
+                    let shot;
+                    try {
+                        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                        shot = await html2canvas(copy, {
+                            scale: 2.5,
+                            backgroundColor: '#fbf8f0',
+                            useCORS: true,
+                            logging: false
+                        });
+                    } finally {
+                        stage.remove();
+                    }
+
+                    // 2) 放進 A4 直式頁面，置中並保留邊界
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+                    const pageW = 210, pageH = 297, margin = 10;
+                    const ratio = Math.min((pageW - margin * 2) / shot.width, (pageH - margin * 2) / shot.height);
+                    const w = shot.width * ratio, h = shot.height * ratio;
+                    pdf.setFillColor(251, 248, 240);
+                    pdf.rect(0, 0, pageW, pageH, 'F');
+                    pdf.addImage(shot.toDataURL('image/jpeg', 0.92), 'JPEG', (pageW - w) / 2, margin, w, h);
+
+                    const paperName = (document.getElementById('paper-masthead').innerText || '實習記者報').trim();
+                    const dr = getDraft();
+                    const who = [dr.sClass, dr.sNo, dr.sName].filter(Boolean).join('_');
+                    pdf.setProperties({ title: `${paperName} 頭版`, author: who || '實習記者', creator: '新聞守門人' });
+                    pdf.save(`${who ? who + '_' : ''}${paperName}_頭版.pdf`);
+                } catch (err) {
+                    console.warn(err);
+                    showCustomAlert("⚠️ PDF 產生失敗，請確認網路連線後再試一次。");
+                } finally {
+                    btn.disabled = false;
+                    setLabel('匯出 PDF');
+                }
+            };
+            document.getElementById('btn-export-pdf')?.addEventListener('click', doExportPdf);
+
+            try { localStorage.removeItem('newsGatekeeper.projection'); } catch (e) {}
+            document.documentElement.classList.remove('projection');
+
+            // 寫稿欄位：即時檢查與自動保存
+            document.getElementById('drafting-workspace')?.addEventListener('input', () => { updateDraftStatus(); saveState(); });
+            ['keyup', 'click', 'select', 'input'].forEach(ev => document.getElementById('draft-lead')?.addEventListener(ev, trackLeadCaret));
+            document.getElementById('drafting-workspace')?.addEventListener('change', () => { updateDraftStatus(); saveState(); });
+            document.getElementById('generated-headline')?.addEventListener('blur', () => {
+                const v = document.getElementById('generated-headline').innerText.trim();
+                if (v) document.getElementById('draft-headline').value = v;
+                saveState();
+            });
+
+            // 頂部列高度（寫稿時左側手札固定用）
+            const appHeader = document.querySelector('.app-header');
+            const syncHeaderH = () => {
+                const sticky = getComputedStyle(appHeader).position === 'sticky';
+                document.documentElement.style.setProperty('--app-header-h', (sticky ? appHeader.offsetHeight : 0) + 'px');
+            };
+            window.addEventListener('resize', syncHeaderH);
+            syncHeaderH();
+
+            // 關卡切換：更新進度條、保存
+            const stageObs = new MutationObserver(() => { updateStepper(); renderNotebooks(); saveState(); });
+            STAGES.forEach(id => stageObs.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] }));
+
+            updateStepper(); updateVisitHint(); updateDraftStatus();
+
+            // 上次進度
+            const saved = loadState();
+            if (saved) {
+                const when = new Date(saved.savedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+                const who = saved.draft?.sName ? `「${saved.draft.sName}」` : '';
+                showConfirm(`找到${who}上次的進度（${when}・第 ${saved.stage} 關「${STAGE_NAMES[saved.stage - 1]}」）。\n要從上次的地方繼續嗎？`, '重新開始', '繼續上次進度', () => applyState(saved));
+                document.getElementById('confirm-cancel').onclick = () => { clearState(); document.getElementById('confirm-overlay').classList.add('hidden'); };
+            }
+
+            calculateBias(0);
+            renderNotebooks();
+            const notesDetails = document.getElementById('synthesis-notes-details');
+            if (notesDetails && window.matchMedia('(min-width: 1024px)').matches) notesDetails.open = true;
+            setupScene();
+
+            const introStage = document.getElementById('intro-stage');
+            const syncIntro = () => document.body.classList.toggle('on-intro', !introStage.classList.contains('hidden'));
+            new MutationObserver(syncIntro).observe(introStage, { attributes: true, attributeFilter: ['class'] });
+            syncIntro();
+        });
+    </script>
+
+    <!-- 採訪手札面板：從右上角「採訪手札」點開 -->
+    <div id="notebook-drawer" class="hidden fixed inset-0 z-[58]" role="dialog" aria-modal="true" aria-labelledby="notebook-drawer-title">
+        <div class="drawer-backdrop absolute inset-0 bg-cozy-charcoal/40 backdrop-blur-[2px]" data-close-drawer></div>
+        <aside class="drawer-panel absolute bg-[#fffdf8] border-cozy-charcoal flex flex-col">
+            <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-3 border-b-2 border-cozy-charcoal/15">
+                <div class="min-w-0">
+                    <h3 id="notebook-drawer-title" class="text-base font-black text-cozy-charcoal font-serif flex items-center gap-2">📒 我的採訪手札 <span id="field-notebook-count" class="notebook-count">0</span></h3>
+                    <p class="text-[0.6875rem] text-slate-500 font-medium mt-0.5">已訪問 <b id="drawer-visited" class="text-cozy-charcoal">0</b> / 6 位。在對話中按「存入採訪手札」的證言都放在這裡；寫稿時可點「引用」插入導言。</p>
+                </div>
+                <button type="button" data-close-drawer aria-label="關閉" class="flex-shrink-0 w-10 h-10 rounded-full border-2 border-cozy-charcoal bg-white flex items-center justify-center font-black text-cozy-charcoal shadow-cozy-flat-sm">✕</button>
+            </div>
+            <div id="field-notebook-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 grid gap-3 content-start"></div>
+        </aside>
+    </div>
+
+
+    <!-- 確認對話框 -->
+    <div id="confirm-overlay" class="hidden fixed inset-0 z-[74] bg-cozy-charcoal/55 backdrop-blur-sm flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+        <div class="bg-[#fffdf8] border-3 border-cozy-charcoal rounded-3xl w-full max-w-md p-5 shadow-cozy-flat-lg space-y-4">
+            <p id="confirm-text" class="text-sm font-bold text-cozy-charcoal leading-relaxed whitespace-pre-line"></p>
+            <div class="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+                <button id="confirm-cancel" type="button" class="action-btn bg-white justify-center"></button>
+                <button id="confirm-ok" type="button" class="action-btn bg-cozy-amber justify-center"></button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

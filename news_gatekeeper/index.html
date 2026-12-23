@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>新聞守門人：罷工風暴的背後</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="js/console-filter.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+</head>
+<body>
+
+    <div class="fixed inset-0 bg-[radial-gradient(#e6d3be_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-45 pointer-events-none"></div>
+
+    <div class="safe-main-container">
+
+        <header class="app-header bg-cozy-paper border-b-3 border-cozy-charcoal flex flex-row items-center justify-between p-3 md:p-4 gap-3 z-30">
+            <div class="header-left flex items-center gap-2.5 min-w-0">
+                <div class="live-pill hidden sm:flex bg-cozy-rose text-cozy-charcoal cozy-border-thin font-black px-2.5 py-1 rounded-full text-xs tracking-wider items-center space-x-1 animate-cozy-pulse shadow-cozy-flat-sm flex-shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-cozy-charcoal animate-ping"></span>
+                    <span class="text-[0.6875rem] whitespace-nowrap">現場連線</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-base sm:text-lg font-black tracking-wide text-cozy-charcoal flex items-center gap-1.5 leading-snug min-w-0">
+                        <i class="fa-solid fa-pen-nib text-cozy-rose text-base sm:text-lg flex-shrink-0"></i>
+                        <span class="font-serif header-title">新聞守門人<span class="hidden sm:inline">：罷工風暴的背後</span></span>
+                    </h1>
+                </div>
+            </div>
+            <div class="header-right flex items-center gap-2 sm:gap-3">
+                <button id="btn-header-back" type="button" aria-label="返回" title="返回" class="hidden header-back">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg>
+                    <span id="btn-header-back-label" class="sr-only">返回</span>
+                </button>
+                <!-- 關卡麵包屑：走過的關卡可以點回去（樣式在 css/style.css 的 .stepper，行為在 js/app.js 的 goToStage） -->
+                <ol id="stage-stepper" aria-label="關卡進度" class="stepper hidden md:flex">
+                    <li data-step="1"><button type="button" class="crumb"><span>1</span>選台</button></li>
+                    <li data-step="2"><button type="button" class="crumb"><span>2</span>採訪</button></li>
+                    <li data-step="3"><button type="button" class="crumb"><span>3</span>寫稿</button></li>
+                    <li data-step="4"><button type="button" class="crumb"><span>4</span>登報</button></li>
+                </ol>
+                <div id="stage-compact" class="md:hidden flex items-center gap-1.5 text-[0.75rem] font-black text-cozy-charcoal" aria-hidden="true">
+                    <span class="stepper-dots"><i data-step="1"></i><i data-step="2"></i><i data-step="3"></i><i data-step="4"></i></span>
+                    <span id="stage-compact-label">選台</span>
+                </div>
+                <span id="header-station" class="hidden text-[0.75rem] font-black px-2.5 py-1 rounded-full border-2 border-cozy-charcoal whitespace-nowrap"></span>
+            </div>
+        </header>
+
+        <div id="intro-stage" class="flex-grow bg-cozy-paper z-10 flex flex-col justify-center items-center p-4 md:p-8 transition-all duration-500">
+            <div class="text-center max-w-2xl mb-6">
+                <h2 class="text-xl md:text-3xl font-black tracking-wide text-cozy-charcoal font-serif">
+                    今日重大事件：前進勞工罷工衝突現場
+                </h2>
+
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-2" id="stance-grid">
+                <!-- 立場 A：A 新聞台 (勞權視角) -->
+                <div id="btn-stance-labor" class="bg-white border-3 border-cozy-charcoal rounded-[24px] p-5 shadow-cozy-flat-lg hover:translate-y-[-6px] hover:shadow-[8px_12px_0px_0px_#2d2319] transition-all cursor-pointer flex flex-col items-center text-center group">
+                    <div class="w-full h-[180px] bg-[#fee2e2] border-2 border-cozy-charcoal rounded-2xl overflow-hidden p-3 mb-4 flex items-center justify-center relative">
+                        <img src="images/station-a.webp" alt="" draggable="false" class="w-full h-full max-h-[160px] object-contain">
+                    </div>
+                    <span class="text-xs font-black text-cozy-rose tracking-wider uppercase bg-[#fee2e2] px-3.5 py-1 rounded-full border-2 border-cozy-charcoal mb-2">焦點：勞工生存權益</span>
+                    <h3 class="text-lg font-black font-serif text-cozy-charcoal">A 新聞台 (勞權視角)</h3>
+                </div>
+
+                <!-- 立場 B：B 新聞台 (社會秩序視角 + 攝影師) -->
+                <div id="btn-stance-public" class="bg-white border-3 border-cozy-charcoal rounded-[24px] p-5 shadow-cozy-flat-lg hover:translate-y-[-6px] hover:shadow-[8px_12px_0px_0px_#2d2319] transition-all cursor-pointer flex flex-col items-center text-center group">
+                    <div class="w-full h-[180px] bg-[#e0f2fe] border-2 border-cozy-charcoal rounded-2xl overflow-hidden p-3 mb-4 flex items-center justify-center relative">
+                        <img src="images/station-b.webp" alt="" draggable="false" class="w-full h-full max-h-[160px] object-contain">
+                    </div>
+                    <span class="text-xs font-black text-cozy-sky tracking-wider uppercase bg-[#e0f2fe] px-3.5 py-1 rounded-full border-2 border-cozy-charcoal mb-2">焦點：社會大眾與交通民怨</span>
+                    <h3 class="text-lg font-black font-serif text-cozy-charcoal">B 新聞台 (社會秩序)</h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="explore-stage" class="hidden flex-grow bg-cozy-paper z-10 flex flex-col p-4 md:p-6 transition-all duration-500">
+            <!-- 關卡標題列：平板以上不顯示（右上角麵包屑已標出目前關卡），把高度讓給街景；手機照常顯示 -->
+            <div class="stage-title-row flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 sm:mb-4 border-b-2 border-cozy-charcoal pb-3 gap-3">
+                <div>
+                    <h2 class="text-base font-black text-cozy-charcoal flex items-center font-serif">
+                        <i class="fa-solid fa-microphone-lines mr-2.5 text-cozy-amber text-xl"></i>第二關・現場採訪
+                    </h2>
+                </div>
+            </div>
+
+            <!-- 提示＋街景框。寬螢幕時提示會疊在街景上緣（見 css/style.css 的 .scene-wrap） -->
+            <div class="scene-wrap relative flex flex-col lg:flex-grow">
+            <div class="scene-hint" role="note">
+                <span class="scene-hint-icon" aria-hidden="true">
+                    <svg class="icon-mouse" viewBox="0 0 24 24" fill="none" stroke="#2d2319" stroke-width="2" stroke-linejoin="round">
+                        <rect x="6" y="3" width="12" height="18" rx="6" fill="#faf6f0"/>
+                        <path class="mouse-btn" d="M12 3a6 6 0 0 0-6 6v1h6z" fill="#faf6f0"/>
+                        <path d="M12 3v7M6 10h12" stroke-linecap="round"/>
+                    </svg>
+                    <svg class="icon-tap" viewBox="0 0 24 24" fill="none" stroke="#2d2319" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/>
+                        <path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/>
+                        <path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4-2l-2.8-3.7a1.5 1.5 0 0 1 2.3-1.9L9 15"/>
+                    </svg>
+                </span>
+                <span>點擊畫面中的插圖，探索不同情境！</span>
+            </div>
+            <div id="scene-frame" class="relative bg-white border-3 border-cozy-charcoal rounded-[24px] overflow-hidden p-1 sm:p-2 shadow-cozy-inset lg:flex-grow lg:flex lg:items-center">
+                <!-- 直式：場景切換 -->
+                <button id="scene-prev" type="button" class="scene-pager scene-nav prev" aria-label="上一個場景"><svg viewBox="0 0 34 46" aria-hidden="true"><polygon points="30,4 30,42 4,23" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/></svg></button>
+                <button id="scene-next" type="button" class="scene-pager scene-nav next" aria-label="下一個場景"><svg viewBox="0 0 34 46" aria-hidden="true"><polygon points="4,4 4,42 30,23" fill="#dfb76c" stroke="#2d2319" stroke-width="3.5" stroke-linejoin="round"/></svg></button>
+                <div id="scene-label" class="scene-pager scene-label"></div>
+                <div id="scene-dots" class="scene-pager scene-dots"></div>
+
+
+
+
+                <div id="explore-container" class="scene-scroller relative w-full overflow-x-auto overflow-y-hidden p-1 sm:p-2">
+                    <div class="scene-box relative w-full max-w-[75rem] mx-auto bg-[#fcf9f2] rounded-2xl border-2 border-cozy-charcoal/20 overflow-hidden shadow-cozy-inset">
+                        <svg id="scene-svg" class="w-full h-auto block select-none" viewBox="0 0 1236 708" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg" style="aspect-ratio: 1236 / 708;">
+
+                            <!-- 背景街景（原圖 1619×971，等比例放到 1236 寬，上方天空超出的部分不顯示） -->
+                            <image href="images/street-background.webp" x="0" y="-33.3" width="1236" height="741.3"/>
+
+                            <!-- 以下六組可以點。x、y、width、height 是圖在街景上的位置與大小（街景座標 1236×708），也是可點的範圍 -->
+                            <!-- 熱點 1：受阻的公車 (`traffic`) -->
+                            <g id="svg-item-traffic" class="interactive-svg-item" onclick="openInterviewModal('traffic')">
+                                <image href="images/bus.webp" x="122" y="372" width="320" height="192"/>
+                            </g>
+
+                            <!-- 熱點 2：外送員與機車 (`delivery`) -->
+                            <g id="svg-item-delivery" class="interactive-svg-item" onclick="openInterviewModal('delivery')">
+                                <image href="images/delivery.webp" x="437" y="510" width="190" height="193"/>
+                            </g>
+
+                            <!-- 熱點 3：警察與拒馬 (`police`) -->
+                            <g id="svg-item-police" class="interactive-svg-item" onclick="openInterviewModal('police')">
+                                <image href="images/police.webp" x="556" y="357" width="226" height="151"/>
+                            </g>
+
+                            <!-- 熱點 4：修法草案傳單 (`leaflet`) -->
+                            <g id="svg-item-leaflet" class="interactive-svg-item" onclick="openInterviewModal('leaflet')">
+                                <image href="images/policy-leaflet.webp" x="630" y="584" width="225" height="114"/>
+                            </g>
+
+                            <!-- 熱點 5：罷工群眾 (`labor`) -->
+                            <g id="svg-item-labor" class="interactive-svg-item" onclick="openInterviewModal('labor')">
+                                <image href="images/labor-group.webp" x="806" y="267" width="400" height="238"/>
+                            </g>
+
+                            <!-- 熱點 6：帳篷與罷工家屬 (`family`) -->
+                            <g id="svg-item-family" class="interactive-svg-item" onclick="openInterviewModal('family')">
+                                <image href="images/family-tent.webp" x="968" y="510" width="260" height="192"/>
+                            </g>
+
+                        </svg>
+                    </div>
+                </div>
+
+                <div id="interview-modal-overlay" class="hidden fixed inset-0 bg-cozy-charcoal/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[60] p-0 sm:p-4" role="dialog" aria-modal="true">
+                    <div id="interview-card" class="bg-[#fcf9f2] sm:border-3 border-cozy-charcoal rounded-none sm:rounded-3xl w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[90dvh] p-3 sm:p-5 shadow-cozy-flat-lg relative flex flex-col animate-illustration" style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));">
+
+                        <div class="flex items-center justify-between border-b-2 border-cozy-charcoal pb-3 mb-3 flex-shrink-0">
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                <span id="modal-target-badge" class="px-3 py-1 rounded-full text-xs font-black"></span>
+                                <h4 id="modal-target-title" class="font-black text-cozy-charcoal text-sm font-serif"></h4>
+                            </div>
+                            <button id="btn-close-interview-modal" aria-label="關閉" class="flex-shrink-0 w-10 h-10 flex items-center justify-center text-cozy-charcoal hover:bg-cozy-rose/20 transition-all p-1.5 bg-cozy-paper border-2 border-cozy-charcoal rounded-full shadow-cozy-flat-sm">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- 放大 SVG 特寫視窗 (顯現真實情緒神情) -->
+                        <div id="modal-zoom-frame" class="w-full h-36 sm:h-48 bg-white border-2 border-cozy-charcoal rounded-2xl flex items-center justify-center mb-3 relative overflow-hidden shadow-cozy-inset bg-[#fcf9f2] flex-shrink-0">
+                            <div id="modal-zoom-svg" class="w-full h-full flex items-center justify-center p-2"></div>
+                        </div>
+
+                        <!-- 分頁：採訪對話／採訪手札 -->
+                        <div id="modal-tabs" class="flex gap-2 mb-2 flex-shrink-0" role="tablist">
+                            <button id="tab-chat" type="button" role="tab" class="modal-tab is-active">💬 採訪對話</button>
+                            <button id="tab-notebook" type="button" role="tab" class="modal-tab">📒 採訪手札 <span id="modal-notebook-count" class="notebook-count">0</span></button>
+                        </div>
+
+                        <!-- 對話紀錄區（提問選項就在對話中） -->
+                        <div id="pane-chat" class="flex-1 min-h-0 flex flex-col overflow-hidden bg-white border-2 border-cozy-charcoal rounded-2xl shadow-cozy-inset">
+                            <div id="modal-chat-history" class="flex-1 min-h-[10rem] sm:max-h-[50dvh] overflow-y-auto overscroll-contain space-y-2.5 p-3 text-xs sm:text-[0.8125rem]"></div>
+                            <div id="modal-ask-panel" class="ask-panel flex-shrink-0"></div>
+                        </div>
+
+                        <!-- 採訪手札（錄入的證言存放處） -->
+                        <div id="pane-notebook" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-[#fffdf8] border-2 border-cozy-charcoal rounded-2xl p-3 shadow-cozy-inset">
+                            <div id="modal-notebook-list" class="flex-1 min-h-[10rem] sm:max-h-[48dvh] overflow-y-auto overscroll-contain space-y-2.5 pr-1"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            </div><!-- /.scene-wrap -->
+
+            <!-- 底部操作列 -->
+            <div class="action-bar">
+                <div class="min-w-0">
+                    <div class="text-sm font-black text-cozy-charcoal">已訪問 <span id="clue-count">0 / 6</span>・手札 <span class="js-note-count">0</span> 則</div>
+                </div>
+                <div class="flex gap-2 flex-shrink-0">
+                    <button type="button" class="js-open-notebook action-btn bg-white"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span class="hidden sm:inline">採訪手札</span> <span class="js-note-count">0</span></button>
+                    <button id="go-to-synthesis-btn" type="button" class="action-btn bg-cozy-amber">前往寫稿 →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="synthesis-stage" class="hidden flex-grow bg-cozy-paper z-10 flex flex-col p-4 md:p-6 transition-all duration-500">
+            <div class="write-title-row">
+                <h2 class="text-base font-black text-cozy-charcoal flex items-center font-serif">
+                    <i class="fa-solid fa-newspaper mr-2.5 text-cozy-amber text-xl"></i>第三關：數位新聞編輯室
+                </h2>
+            </div>
+
+            <div class="write-layout">
+                <!-- 步驟：一次只展開一步。選類別的內容在 data/content.js 的 reportAngles／reportSources。組稿走 角度→事實→證言→署名，自己打字走 報導→署名（順序在 js/app.js 的 WRITE_STEPS） -->
+                <div id="drafting-workspace" class="write-main">
+                    <section class="wstep" data-step="angle">
+                        <h3><button type="button" class="wstep-head" aria-controls="wstep-angle">
+                            <span class="wstep-num"></span><span class="wstep-title">選一個報導角度</span><span class="wstep-sum"></span><span class="wstep-edit">修改</span>
+                        </button></h3>
+                        <div id="wstep-angle" class="wstep-body">
+                            <div id="compose-angles" class="angle-grid" role="radiogroup" aria-label="報導角度"></div>
+                            <div class="wstep-foot">
+                                <button type="button" class="next-btn" data-next>下一步</button>
+                                <p class="wstep-hint" aria-live="polite"></p>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="wstep" data-step="fact">
+                        <h3><button type="button" class="wstep-head" aria-controls="wstep-fact">
+                            <span class="wstep-num"></span><span class="wstep-title">選 2～3 個事實</span><span class="wstep-sum"></span><span class="wstep-edit">修改</span>
+                        </button></h3>
+                        <div id="wstep-fact" class="wstep-body">
+                            <div id="compose-facts"></div>
+                            <div class="wstep-foot">
+                                <button type="button" class="next-btn" data-next>下一步</button>
+                                <p class="wstep-hint" aria-live="polite"></p>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="wstep" data-step="quote">
+                        <h3><button type="button" class="wstep-head" aria-controls="wstep-quote">
+                            <span class="wstep-num"></span><span class="wstep-title">引用一句證言</span><span class="wstep-sum"></span><span class="wstep-edit">修改</span>
+                        </button></h3>
+                        <div id="wstep-quote" class="wstep-body">
+                            <div id="compose-quotes" class="quote-list"></div>
+                            <div class="wstep-foot">
+                                <button type="button" class="next-btn" data-next>下一步</button>
+                                <p class="wstep-hint" aria-live="polite"></p>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="wstep" data-step="story">
+                        <h3><button type="button" class="wstep-head" aria-controls="wstep-story">
+                            <span class="wstep-num"></span><span class="wstep-title">撰寫報導</span><span class="wstep-sum"></span><span class="wstep-edit">修改</span>
+                        </button></h3>
+                        <div id="wstep-story" class="wstep-body">
+                            <div class="space-y-4">
+            <button type="button" data-half="1" class="js-open-notebook notebook-cta lg:hidden w-full mb-3 action-btn justify-center">
+                <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg>
+                <span>打開採訪手札（可引用到報導）</span>
+                <span class="notebook-cta-count"><span class="js-note-count">0</span> 則</span>
+            </button>
+                                <div class="space-y-1">
+                                    <label for="draft-headline" class="text-xs font-black text-cozy-charcoal block">新聞主標題 <span class="req">*</span></label>
+                                    <input type="text" id="draft-headline" placeholder="例如：過勞班表壓垮生存尊嚴，罷工技術員靜坐發聲" class="form-input">
+                                </div>
+                                <div class="space-y-1">
+                                    <label for="draft-subtitle" class="text-xs font-black text-cozy-charcoal block">新聞副標題</label>
+                                    <input type="text" id="draft-subtitle" placeholder="例如：通勤公車受阻，交通癱瘓與基層過勞修法背景拉鋸" class="form-input">
+                                </div>
+                                <div class="space-y-1">
+                                    <label for="draft-lead" class="text-xs font-black text-cozy-charcoal block">新聞報導導言 / 重點第一段 <span class="req">*</span></label>
+                                    <textarea id="draft-lead" rows="6" placeholder="結合手札裡的證言撰寫導言，可點證言旁的「引用」直接插入。" class="form-input resize-none"></textarea>
+                                </div>
+                            </div>
+                            <div class="wstep-foot">
+                                <button type="button" class="next-btn" data-next>下一步</button>
+                                <p class="wstep-hint" aria-live="polite"></p>
+                                <button type="button" id="btn-type-to-compose" class="cite-btn back-to-pick">回到選類別</button>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="wstep" data-step="sign">
+                        <h3><button type="button" class="wstep-head" aria-controls="wstep-sign">
+                            <span class="wstep-num"></span><span class="wstep-title">署名並送出</span><span class="wstep-sum"></span><span class="wstep-edit">修改</span>
+                        </button></h3>
+                        <div id="wstep-sign" class="wstep-body">
+                            <div class="space-y-4">
+                                <div class="space-y-1">
+                                    <label for="draft-paper-name" class="text-xs font-black text-cozy-charcoal block">報社名稱 <span class="req">*</span></label>
+                                    <input type="text" id="draft-paper-name" maxlength="12" placeholder="例如：青春公民報（會印在報紙最上方）" class="form-input">
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                <div class="space-y-1">
+                                    <label for="student-class" class="text-xs font-black text-cozy-charcoal block">班級 <span class="req">*</span></label>
+                                    <input type="text" id="student-class" maxlength="10" placeholder="高一1班" class="form-input">
+                                </div>
+                                <div class="space-y-1">
+                                    <label for="student-no" class="text-xs font-black text-cozy-charcoal block">座號 <span class="req">*</span></label>
+                                    <input type="text" id="student-no" maxlength="4" inputmode="numeric" placeholder="12" class="form-input">
+                                </div>
+                                <div class="space-y-1">
+                                    <label for="student-name" class="text-xs font-black text-cozy-charcoal block">姓名 <span class="req">*</span></label>
+                                    <input type="text" id="student-name" maxlength="12" placeholder="王小明" class="form-input">
+                                </div>
+                                </div>
+                                <p id="draft-status" class="wstep-hint" aria-live="polite"></p>
+                                <button type="button" id="btn-submit-draft" class="w-full bg-cozy-amber hover:bg-[#f5c678] text-cozy-charcoal border-3 border-cozy-charcoal font-black py-3 rounded-2xl text-xs sm:text-sm tracking-wider transition-all shadow-cozy-flat-sm transform hover:translate-y-[-2px] flex items-center justify-center space-x-1.5">
+                                    <span>完成撰稿，送交排版 ➔</span>
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 旁邊：組稿時是報導預覽，自己打字時是採訪手札 -->
+                <aside class="write-side">
+                    <div id="side-preview">
+                        <div class="compose-preview">
+                            <p id="compose-paper" class="compose-paper"></p>
+                            <p id="compose-headline" class="compose-headline"></p>
+                            <p id="compose-subtitle" class="compose-subtitle"></p>
+                            <p id="compose-lead" class="compose-lead"></p>
+                        </div>
+                        <button type="button" id="btn-compose-to-type" class="cite-btn compose-to-type">改成自己打字</button>
+                    </div>
+                    <div id="side-notes" class="write-notes hidden">
+                        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b-2 border-cozy-charcoal">
+                            <h3 class="text-sm font-black font-serif text-cozy-charcoal">📒 採訪手札・<span class="js-note-count">0</span> 則</h3>
+                            <span class="text-[0.6875rem] font-bold text-slate-500">點「引用」插入導言</span>
+                        </div>
+                        <div id="write-notebook-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-2.5"></div>
+                    </div>
+                    <div id="side-bias">
+            <div class="bias-strip">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[0.75rem] font-black text-cozy-charcoal font-serif whitespace-nowrap">⚖️ 採訪資訊偏向比例</span>
+                    <span class="js-bias-summary text-[0.6875rem] font-black text-slate-500 truncate">尚無證言</span>
+                </div>
+                <div class="js-bias-bar flex h-4 w-full rounded-full border-2 border-cozy-charcoal overflow-hidden bg-slate-100"></div>
+                <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 mt-1.5 text-[0.625rem] font-black text-cozy-charcoal">
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#e29b8c] border border-cozy-charcoal"></i>同理勞權 <span class="js-bias-n-labor">0</span></span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#dfb76c] border border-cozy-charcoal"></i>中立事實 <span class="js-bias-n-neutral">0</span></span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#8faebf] border border-cozy-charcoal"></i>大眾不便 <span class="js-bias-n-public">0</span></span>
+                </div>
+            </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <div id="result-stage" class="hidden flex-grow bg-cozy-paper z-10 flex flex-col p-4 md:p-6 transition-all duration-500">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 sm:mb-4 border-b-2 border-cozy-charcoal pb-3 gap-3">
+                <div>
+                    <h2 class="text-base font-black text-cozy-charcoal flex items-center font-serif">
+                        <i class="fa-solid fa-newspaper text-cozy-rose text-xl mr-2.5"></i>第四關：<span class="js-paper-name"></span>頭版要聞 (完成品展區)
+                    </h2>
+                </div>
+            </div>
+
+            <!-- 單欄純粹報紙成果容器 (#newspaper-print-container) -->
+            <div class="max-w-4xl mx-auto w-full">
+                <div id="newspaper-print-container" class="bg-[#fbf8f0] border-4 border-double border-cozy-charcoal p-4 sm:p-6 md:p-8 rounded-[20px] sm:rounded-[28px] shadow-cozy-flat-lg flex flex-col font-serif relative space-y-4">
+
+                    <!-- 1. 報頭 Masthead -->
+                    <div class="border-b-4 border-double border-cozy-charcoal pb-3 text-center">
+                        <div class="flex flex-wrap justify-between items-center gap-x-3 text-[0.625rem] md:text-xs text-slate-600 font-sans font-bold border-b border-cozy-charcoal/20 pb-1 mb-2">
+                            <span>第 101 期專刊</span>
+                            <span id="paper-issue-date">登報日期：2026 / 07 / 24</span>
+                        </div>
+                        <h1 id="paper-masthead" class="text-3xl md:text-5xl font-black tracking-[0.3em] text-cozy-charcoal font-serif my-1 px-2 break-words max-w-full"></h1>
+                        <div class="flex flex-wrap justify-center sm:justify-between items-center gap-x-3 gap-y-1 text-[0.6875rem] md:text-xs font-sans font-black mt-2 pt-1 border-t border-cozy-charcoal/30">
+                            <span>翰林公民與社會 數位探究報導</span>
+                            <span id="paper-stance-label" class="bg-cozy-charcoal text-white px-3 py-0.5 rounded text-[0.625rem] font-black"></span>
+                            <span>今日頭版特刊</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. 學生署名 -->
+                    <div id="paper-student-info" class="bg-white/80 border-2 border-cozy-charcoal p-2.5 rounded-xl text-xs md:text-sm font-bold text-cozy-charcoal text-center font-sans shadow-cozy-inset"></div>
+
+                    <!-- 3. 新聞主副標題 -->
+                    <div class="text-center space-y-2 py-2 border-b-2 border-cozy-charcoal/20">
+                        <h2 id="generated-headline" class="editable-field text-xl md:text-3xl font-black text-cozy-charcoal leading-tight break-words" contenteditable="true" spellcheck="false" data-placeholder="輸入新聞主標題" title="點擊即可修改主標題"></h2>
+                        <h3 id="generated-subtitle" class="editable-field text-xs md:text-base font-bold text-slate-700 italic break-words" contenteditable="true" spellcheck="false" data-placeholder="輸入副標題" title="點擊即可修改副標題"></h3>
+                    </div>
+
+                    <!-- 4. 頭版大圖插圖與導言文章 -->
+                    <div class="flex flex-col space-y-4 pt-2">
+                        <figure class="m-0 space-y-1.5">
+                            <div id="paper-image-container" class="w-full aspect-[12/5] border-2 border-cozy-charcoal rounded-2xl overflow-hidden shadow-cozy-inset bg-white flex items-center justify-center"></div>
+                            <figcaption id="paper-image-caption" class="text-center text-xs md:text-sm font-black text-cozy-charcoal leading-relaxed"></figcaption>
+                        </figure>
+                        <div class="space-y-2">
+                            <h4 class="text-xs md:text-sm font-black text-cozy-charcoal font-sans border-b border-cozy-charcoal/30 pb-1">📰 【現場特派導言報導】</h4>
+                            <p id="generated-lead" contenteditable="true" spellcheck="false" data-placeholder="輸入導言" class="editable-field whitespace-pre-line break-words text-sm md:text-base leading-relaxed text-slate-900 font-serif text-justify indent-6 bg-white/60 p-4 md:p-5 rounded-2xl border border-cozy-charcoal/20 shadow-cozy-inset"></p>
+                        </div>
+                    </div>
+
+                    <!-- 5. 教師手動批改與評分簽章區 -->
+                    <div class="bg-[#fff9f0] border-2 border-dashed border-cozy-charcoal/60 rounded-2xl p-4 space-y-3 mt-4 font-sans">
+                        <div class="flex flex-wrap gap-2 justify-between items-center pb-2 border-b border-cozy-charcoal/30">
+                            <h4 class="text-xs md:text-sm font-black text-cozy-charcoal flex items-center">
+                                <i class="fa-solid fa-pen-ruler text-cozy-amber mr-2 text-base"></i> 指導老師批改與簽定評分欄：
+                            </h4>
+                            <div class="text-xs md:text-sm font-black text-cozy-charcoal bg-white px-3.5 py-1.5 rounded-xl border border-cozy-charcoal/40 shadow-cozy-flat-sm">
+                                實作成績：<span class="inline-block w-16 text-center border-b-2 border-cozy-charcoal font-mono">&nbsp;</span> 分
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-500 pt-1 space-y-2.5">
+                            <p class="font-bold text-cozy-charcoal">評語與講評：</p>
+                            <div class="border-b border-slate-300 h-6"></div>
+                            <div class="border-b border-slate-300 h-6"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 底部動作欄：匯出 PDF -->
+                <div class="flex flex-col sm:flex-row gap-2 justify-end items-stretch sm:items-center pt-4">
+                    <button id="btn-export-pdf" class="justify-center bg-cozy-amber hover:bg-[#f5c678] text-cozy-charcoal border-2 border-cozy-charcoal font-black text-xs px-6 py-2.5 rounded-xl transition-all shadow-cozy-flat-sm flex items-center gap-1.5 disabled:opacity-70 disabled:cursor-wait">
+                        <span aria-hidden="true">📄</span>
+                        <span id="export-pdf-label">匯出 PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-modal-overlay" class="hidden fixed inset-0 bg-cozy-charcoal/50 backdrop-blur-sm flex items-center justify-center z-[70] p-4">
+            <div class="bg-white border-3 border-cozy-charcoal rounded-3xl max-w-sm w-full p-5 shadow-cozy-flat-lg text-center space-y-4 animate-illustration">
+                <div class="w-12 h-12 bg-[#fee2e2] text-cozy-rose rounded-full flex items-center justify-center mx-auto text-xl border-2 border-cozy-charcoal">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <p id="alert-modal-text" class="text-xs font-bold text-cozy-charcoal leading-relaxed whitespace-pre-line"></p>
+                <button id="btn-close-alert" class="bg-cozy-amber hover:bg-[#f5c678] text-cozy-charcoal border-2 border-cozy-charcoal font-black px-6 py-2 rounded-xl text-xs shadow-cozy-flat-sm">
+                    我知道了
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- 採訪手札面板：從右上角「採訪手札」點開 -->
+    <div id="notebook-drawer" class="hidden fixed inset-0 z-[58]" role="dialog" aria-modal="true" aria-labelledby="notebook-drawer-title">
+        <div class="drawer-backdrop absolute inset-0 bg-cozy-charcoal/40 backdrop-blur-[2px]" data-close-drawer></div>
+        <aside class="drawer-panel absolute bg-[#fffdf8] border-cozy-charcoal flex flex-col">
+            <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-3 border-b-2 border-cozy-charcoal/15">
+                <div class="min-w-0">
+                    <h3 id="notebook-drawer-title" class="text-base font-black text-cozy-charcoal font-serif flex items-center gap-2">📒 我的採訪手札 <span id="field-notebook-count" class="notebook-count">0</span></h3>
+                    <p class="text-[0.6875rem] text-slate-500 font-medium mt-0.5">已訪問 <b id="drawer-visited" class="text-cozy-charcoal">0</b> / 6 位。在對話中按「存入採訪手札」的證言都放在這裡；寫稿時可點「引用」插入導言。</p>
+                </div>
+                <button type="button" data-close-drawer aria-label="關閉" class="flex-shrink-0 w-10 h-10 rounded-full border-2 border-cozy-charcoal bg-white flex items-center justify-center font-black text-cozy-charcoal shadow-cozy-flat-sm">✕</button>
+            </div>
+            <div id="field-notebook-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 grid gap-3 content-start"></div>
+        </aside>
+    </div>
+
+
+    <!-- 確認對話框 -->
+    <div id="confirm-overlay" class="hidden fixed inset-0 z-[74] bg-cozy-charcoal/55 backdrop-blur-sm flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+        <div class="bg-[#fffdf8] border-3 border-cozy-charcoal rounded-3xl w-full max-w-md p-5 shadow-cozy-flat-lg space-y-4">
+            <p id="confirm-text" class="text-sm font-bold text-cozy-charcoal leading-relaxed whitespace-pre-line"></p>
+            <div class="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+                <button id="confirm-cancel" type="button" class="action-btn bg-white justify-center"></button>
+                <button id="confirm-ok" type="button" class="action-btn bg-cozy-amber justify-center"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 內容資料要先載入，再載入互動程式 -->
+    <script src="data/content.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
